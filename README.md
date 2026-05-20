@@ -1,4 +1,7 @@
-# Oldpainless CRT Shaders for WRGB WOLED Panels (v32.0)
+# Oldpainless CRT Shaders (v34.0 Master Distribution Pack)
+
+These reference presets are engineered strictly for high-end 4K display panels, separating into dedicated target branches for self-emissive WRGB WOLED matrices and flat linear LCD/VA/IPS tracking substrates.
+
 
 These presets are engineered strictly for 4K self-emissive WRGB WOLED panels (tested on the Sony KD-55A85), bypassing sterile digital computer monitor rules to capture true analog light-field cavity rebound mechanics.
 
