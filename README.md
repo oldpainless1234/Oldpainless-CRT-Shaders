@@ -1,9 +1,16 @@
-# Oldpainless CRT Shaders (v34.0 Master Distribution Pack)
+# Oldpainless CRT Shaders (v35.0 Final Distribution Pack)
 
 These reference presets are engineered strictly for high-end 4K display panels, separating into dedicated target branches for self-emissive WRGB WOLED matrices and flat linear LCD/VA/IPS tracking substrates.
 
+**V35 - Final. The Holy Trinity**
 
-These presets are engineered strictly for 4K self-emissive WRGB WOLED panels (tested on the Sony KD-55A85), bypassing sterile digital computer monitor rules to capture true analog light-field cavity rebound mechanics.
+Sega Arcade Astro City (Nanao MS9-29) — final [The Analog Absolute] OLED and LCD variants.
+Sega Blast City Nanao MS2931 — final [The Analog Absolute] OLED and LCD variants.
+Sony Broadcast KV-32XBR48 (Super Trinitron) — final [The Analog Absolute] OLED and LCD variants.
+
+V34>v35 Final = **Brand new built custom Luts**
+
+These presets are engineered strictly for 4K self-emissive WRGB WOLED panelsand LCD, bypassing sterile digital computer monitor rules to capture true analog light-field cavity rebound mechanics.
 
 ## Key Optimizations
 * **Hard-Locked Subpixel Purity:** `smoothmask` is held tightly to preserve un-diluted color chemistry and first-glow volume.
