@@ -70,4 +70,12 @@ Calibrated specifically to handle the high-frequency multi-sync video processing
 *   **Pure Flat Geometry Mapping:** Retains our active dual-axis spherical curvature matrices to accurately replicate the authentic inner glass vacuum bulb refraction pop of the original Toshiba monitor screen surface.
 
 
+**V35 - Final. The Holy Trinity**
 
+Sega Arcade Astro City (Nanao MS9-29) — final [The Analog Absolute] OLED and LCD variants.
+
+Sega Blast City Nanao MS2931 — final [The Analog Absolute] OLED and LCD variants.
+
+Sony Broadcast KV-32XBR48 (Super Trinitron) — final [The Analog Absolute] OLED and LCD variants.
+
+**V34>v35 Final = Brand new built custom Luts**
