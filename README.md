@@ -31,7 +31,7 @@ The included 1024x32 color stripe files handle the non-linear analog color space
 ## Included Profiles
 1. **Sega Arcade Astro City (Nanao MS9-29):** Optimized for multi-sync arcade PCB resolution tracking under a 4K Honeycomb Dot-Mask.
 2. **Sony Broadcast (KV-32XBR48):** Optimized for high-rigidity 1:1 Aperture Grille wire mesh definition.
-3. **Sega Blast City (Nanao MS-2931):** Built around a high-density fine-pitch 4K Honeycomb Dot-Mask ( shadowMask 6 / masksize 2.0 ). For Hirs arcade and home consoles (Dreamcast/Gamecube/PS2 Vulkan/Virtua Racing/Virtua Fighter etc etc)
+3. **Sega Blast City (Nanao MS-2931):** Built around a high-density fine-pitch 4K Honeycomb Dot-Mask ( shadowMask 6 / masksize 2.0 ). For Hires arcade and home consoles (Dreamcast/Gamecube/PS2 Vulkan/Virtua Racing/Virtua Fighter etc etc)
 
 ---
 
