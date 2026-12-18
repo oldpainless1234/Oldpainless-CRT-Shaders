@@ -1,4 +1,9 @@
 #version 450
+// VCRT shader chain (The Analog Absolute) - Copyright (C) 2026 Oldpainless
+// SPDX-License-Identifier: GPL-2.0-or-later
+// This program is free software; you can redistribute it and/or modify it under the terms of the GNU General Public License as published by the Free Software Foundation;
+// either version 2 of the License, or (at your option) any later version. This program is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY;
+// without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU General Public License (the LICENSE file) for more details.
 // at the very top of the shader parameters menu under a [ VCRT ] title. pkg267 ordering (menu order only, no value or maths change): CHASSIS, TONE / VIDEO, WHITE BALANCE, SIGNAL, BEAM, GEOMETRY / CONVERGENCE, DEFLECTION BOARD, MASK, MASK ON GLASS, YOUR DISPLAY, DESIGNER (the OSD lists parameters in first-declaration order across passes). Every #pragma line below is
 // character-identical to the one in the pass that uses the parameter (RetroArch requires that). No values or maths change.
 

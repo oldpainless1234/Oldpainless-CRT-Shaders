@@ -1,4 +1,9 @@
 #version 450
+// VCRT shader chain (The Analog Absolute) - Copyright (C) 2026 Oldpainless
+// SPDX-License-Identifier: GPL-2.0-or-later
+// This program is free software; you can redistribute it and/or modify it under the terms of the GNU General Public License as published by the Free Software Foundation;
+// either version 2 of the License, or (at your option) any later version. This program is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY;
+// without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU General Public License (the LICENSE file) for more details.
 // pkg179 (2026-12-05): ONE LEVEL OF THE VEIL PREFILTER. Area average (box) of the previous pass over the footprint of one output texel, in linear light; the output is 1/2 of the source size, so each level is a
 // 2 x 2 box of the one before (VeilPass -> VeilL1 -> VeilL2 -> VeilL3 = 2, 4, 8 veil texels). Used by vcrt_veil_field_law1.slang so each stray-light ring is sampled from a copy whose texel equals the tap spacing
 // (alias-free quadrature of a thin bright source). Explicit passes instead of GPU mip-maps: mip generation of float render targets is driver dependent (measured on the bench: -80 % energy). Pure average, no other maths.

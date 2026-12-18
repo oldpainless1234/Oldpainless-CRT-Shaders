@@ -1,4 +1,9 @@
 #version 450
+// VCRT shader chain (The Analog Absolute) - Copyright (C) 2026 Oldpainless
+// SPDX-License-Identifier: GPL-2.0-or-later
+// This program is free software; you can redistribute it and/or modify it under the terms of the GNU General Public License as published by the Free Software Foundation;
+// either version 2 of the License, or (at your option) any later version. This program is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY;
+// without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU General Public License (the LICENSE file) for more details.
 //   alpha constants are consumed, and they are the only thing this pass writes (RGB = 0):
 //     (pkg201: every texel) .r = 1 / SIGNAL_GAMMA   (Chroma reads it as the tube-law exponent it decodes/encodes with)
 //     (pkg201: every texel) .g = 0.25 if the source is an interlaced field (source lines >= INTERLACE_LINES and INTERLACE_MODE > 0), else 1.0   (beam passes read < 0.35 as "interlaced": one line per field)

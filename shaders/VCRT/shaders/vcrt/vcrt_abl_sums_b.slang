@@ -1,4 +1,9 @@
 #version 450
+// VCRT shader chain (The Analog Absolute) - Copyright (C) 2026 Oldpainless
+// SPDX-License-Identifier: GPL-2.0-or-later
+// This program is free software; you can redistribute it and/or modify it under the terms of the GNU General Public License as published by the Free Software Foundation;
+// either version 2 of the License, or (at your option) any later version. This program is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY;
+// without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU General Public License (the LICENSE file) for more details.
 // pkg182 (2026-12-05): STAGE B of the beam-current sums the chroma pass needs for the HV load and the ABL sense node (moved out of the chroma pass, where two pixels summed 2304 + 576
 // ElectronPass samples serially while every other pixel waited for the pass to finish).  Output 8 x 6 texels, RG32F.  Each texel sums ITS block of the SAME point samples as before:
 //   R = the 8 x 6 points of the 64 x 36 ABL grid   gp = ((gi + 0.5) / 64, (gj + 0.5) / 36),  gi in [8 bx, 8 bx + 8), gj in [6 by, 6 by + 6)    -> 48 of the 2304 points

@@ -1,4 +1,9 @@
 #version 450
+// VCRT shader chain (The Analog Absolute) - Copyright (C) 2026 Oldpainless
+// SPDX-License-Identifier: GPL-2.0-or-later
+// This program is free software; you can redistribute it and/or modify it under the terms of the GNU General Public License as published by the Free Software Foundation;
+// either version 2 of the License, or (at your option) any later version. This program is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY;
+// without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU General Public License (the LICENSE file) for more details.
 // pkg141 MULTI-FRAME POWER-LAW TAIL, state 3 of 3 (G3, B3) + the red tail + the marker. See vcrt_persist_tail.slang for the model. Runs on a coarse grid (scale 700 x 540 = a quarter of the pixels of the 1400 x 1080 tail grid): state 3
 // (G c 0.000877 r 0.9859, B c 0.000438 r 0.9816) carries at most 0.0012 % of a flash per frame, its structure is below one 8-bit code, so the scanline detail is not needed and the pass costs a quarter of the bandwidth. The coarse texel
 // centre sits between four texels of the 1400-wide beam picture: the bilinear read is their box average (energy conserved). Red (Y2O2S:Eu, 3.8e-6, r = 3.8e-6, no memory) rides here as well.

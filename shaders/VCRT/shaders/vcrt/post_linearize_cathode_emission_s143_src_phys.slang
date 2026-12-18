@@ -1,4 +1,9 @@
 #version 450
+// VCRT shader chain (The Analog Absolute) - Copyright (C) 2026 Oldpainless
+// SPDX-License-Identifier: GPL-2.0-or-later
+// This program is free software; you can redistribute it and/or modify it under the terms of the GNU General Public License as published by the Free Software Foundation;
+// either version 2 of the License, or (at your option) any later version. This program is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY;
+// without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU General Public License (the LICENSE file) for more details.
 // pkg139: the K-law ABL described in the pkg120 note below is REPLACED by the chassis loop: vcrt_abl_gain() now returns the loop gain G solved in the Chroma pass (metadata texel 3). See README_pkg139.txt / FINDINGS_s143_pkg139_abl_loop_2026-11-30.md.
 // pkg120 CHANGE CONTROL (LAW1 only; LAW1 = 0 and every A path untouched): BEAM-CURRENT LIMITER (ABL) restored as a VIDEO-GAIN reduction ahead of the gun, the way the chassis does it.
 //  SOURCES: MS9-29 manual (T1): 42 +-2 ft-L in a 180x180 mm window (14.77 % of 540.8x405.6 mm) vs 21 +-1 ft-L full field (ABL VR205); MS-2931 manual (T1): 60 vs 30 ft-L, same 2:1; mechanism MS-2931 p.IV-3 (T1): the average cathode current is sensed (R225) and lowers the video gain (U201 pin 27) ahead of the cathode.

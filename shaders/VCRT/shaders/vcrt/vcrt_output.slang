@@ -1,4 +1,9 @@
 #version 450
+// VCRT shader chain (The Analog Absolute) - Copyright (C) 2026 Oldpainless
+// SPDX-License-Identifier: GPL-2.0-or-later
+// This program is free software; you can redistribute it and/or modify it under the terms of the GNU General Public License as published by the Free Software Foundation;
+// either version 2 of the License, or (at your option) any later version. This program is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY;
+// without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU General Public License (the LICENSE file) for more details.
 //   encode are ours (V40 / CCN history below); Warp() is the pkg168 GEOM-1 viewer-perspective faceplate model (ours); corner() was the last function of his left and is replaced in pkg200 by a signed-distance rounded-aperture coverage (ours). pkg200 audit against the public file
 //   (function list: Mask, SlotMask, Warp, Overscan, humbar, corner, plant, declip, igc, gc2, noise, fetch_pixel; his parameter names; his sampler names): none of those functions, constants or sampler names remains in this pass. Variable names that are generic (TATE = vertical-orientation mode
 //   shared by many libretro shaders, the output-size and texcoord macros) are not claimed as ours. This list is a name / structure audit, not a byte diff against his file: anyone can diff the two files directly.

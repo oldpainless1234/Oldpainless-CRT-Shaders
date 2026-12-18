@@ -1,4 +1,9 @@
 #version 450
+// VCRT shader chain (The Analog Absolute) - Copyright (C) 2026 Oldpainless
+// SPDX-License-Identifier: GPL-2.0-or-later
+// This program is free software; you can redistribute it and/or modify it under the terms of the GNU General Public License as published by the Free Software Foundation;
+// either version 2 of the License, or (at your option) any later version. This program is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY;
+// without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU General Public License (the LICENSE file) for more details.
 // STANDINS item 3 (2026-11-21, LAW1 *_OURS presets only; vcrt_veil_down.slang itself is untouched): identical downsample, plus ALPHA = the mean of the shadow-mask thermal state (VeilFieldFeedback.a, see vcrt_veil_field_law1.slang), computed by ONE fragment
 // (texel 0,0: the full 90 x 67 sum, like the HV load texel of the Chroma pass) and read back by vcrt_output.slang with a texelFetch of that texel (bimetal supports compensate the uniform part of the mask expansion: only h - mean matters).
 // V40 rev 6 (2026-10-30): VEIL DOWNSAMPLE. Box-averages the Chroma output (the display-linear beam picture) into a 1/32-viewport texture (about 6 mm of glass per texel, 120 x 67 at 4K),

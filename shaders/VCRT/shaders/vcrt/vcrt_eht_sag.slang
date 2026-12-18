@@ -1,4 +1,9 @@
 #version 450
+// VCRT shader chain (The Analog Absolute) - Copyright (C) 2026 Oldpainless
+// SPDX-License-Identifier: GPL-2.0-or-later
+// This program is free software; you can redistribute it and/or modify it under the terms of the GNU General Public License as published by the Free Software Foundation;
+// either version 2 of the License, or (at your option) any later version. This program is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY;
+// without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU General Public License (the LICENSE file) for more details.
 // pkg195 STAGE 2 OF THE EHT (final-anode) SAG: THE RESERVOIR, SOLVED ALONG THE FIELD.   Output 259 x 1 (RGBA32F).
 //
 // PHYSICS.  The final anode is a capacitor (the aquadag coating, C = 5-10 nF, T2 repairfaq) charged through the flyback's output impedance R_out.  The beam current I(t) discharges it while a line is written and the supply

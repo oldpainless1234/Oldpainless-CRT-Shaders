@@ -9,6 +9,8 @@ A complete rebuild. This replaces the earlier LUT-based v32 to v35 presets, whic
 * A 23-pass physics chain, see the README for the stages.
 * 75 controls in 11 menu sections, all documented in `docs/PARAMETERS.md`.
 
+**Licence:** GPL-2.0-or-later. Every shader and preset carries a licence header (comments only; the picture is bit-identical), and the release zip includes the LICENSE file.
+
 **Last changes before release (builds 265 to 267)**
 * Build 267: the parameter menu is reordered into logical sections (Chassis, Tone / Video, White Balance, Signal, Beam, Geometry / Convergence, Deflection Board, Mask, Mask on Glass, Your Display, Designer). The mains hum has an Auto setting (follows the field rate); the default is unchanged at 50 Hz. The saturation-scale label no longer says "1.06 Stock". The picture is bit-identical to build 266.
 * Build 266: the raster ends where the scan ends. With H or V size pulled in, the strip the raster no longer covers is now black on both sides. (It used to smear the edge pixels across it on one side.)

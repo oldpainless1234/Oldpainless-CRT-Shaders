@@ -1,4 +1,9 @@
 #version 450
+// VCRT shader chain (The Analog Absolute) - Copyright (C) 2026 Oldpainless
+// SPDX-License-Identifier: GPL-2.0-or-later
+// This program is free software; you can redistribute it and/or modify it under the terms of the GNU General Public License as published by the Free Software Foundation;
+// either version 2 of the License, or (at your option) any later version. This program is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY;
+// without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU General Public License (the LICENSE file) for more details.
 // pkg98 PERSIST (new file, LAW1 presets only; replaces vcrt_beam_grid.slang in them). WHAT: the second state of the time phosphor. WHY: the one-pole recursion on the output (L = (1-f) E + f L_prev) can only decay as f^k, but the sourced
 // afterglow of the P22 green and blue phosphors is a heavy tail (US5825124 Table 1: G 0.95 % @ 8 ms, 0.60 % @ 16 ms: slope t^-0.66 .. -0.85), which puts 0.2-0.5 % of a flash into each of the next frames.
 // MODEL (derivation and numbers in REPORT_persist.md): energy of one flash per frame window k = 1, 2, ...: f1 = 1 - S1 (own window), f_k = S1 (1 - r) r^(k-2) (k >= 2); sum = 1 (energy conserved, a static image reads exactly the drive).

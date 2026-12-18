@@ -1,3 +1,8 @@
+# VCRT shader chain (The Analog Absolute) - Copyright (C) 2026 Oldpainless
+# SPDX-License-Identifier: GPL-2.0-or-later
+# This program is free software; you can redistribute it and/or modify it under the terms of the GNU General Public License as published by the Free Software Foundation;
+# either version 2 of the License, or (at your option) any later version. This program is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY;
+# without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU General Public License (the LICENSE file) for more details.
 # pkg241 (2026-12-15): VCRT_MASK_PEAK = the preset own full-depth lattice peak at 2160p (read from the shader): Sony 3.0352, Astro / Aero / Blast 3.7546 (was 2.5, a T4 compromise). Lower resolutions clamp to full depth (1440p 3.000, 1080p 2.019). Includes pkg240 and pkg238.
 # pkg238 (2026-12-15): BALANCED least-squares sub-pixel drive (Change 29): R, G, B stripe fundamentals at equal amplitude and exact 120 deg on R-W-B-G (was 76/94/82 % of ideal with phase errors). 1080p identical to pkg237. VCRT_MASK_PEAK unchanged (2.5).
 # pkg237 (2026-12-15): the PANEL SETUP CHART is back inside the four presets (VCRT_GAMMA_CAL, V42, default Off) as in pkg225; no separate chart preset; VCRT_LINK stays removed. Picture at default = pkg236 = pkg233 = pkg225.

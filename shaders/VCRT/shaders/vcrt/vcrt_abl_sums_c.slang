@@ -1,4 +1,9 @@
 #version 450
+// VCRT shader chain (The Analog Absolute) - Copyright (C) 2026 Oldpainless
+// SPDX-License-Identifier: GPL-2.0-or-later
+// This program is free software; you can redistribute it and/or modify it under the terms of the GNU General Public License as published by the Free Software Foundation;
+// either version 2 of the License, or (at your option) any later version. This program is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY;
+// without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU General Public License (the LICENSE file) for more details.
 // pkg182 (2026-12-05): STAGE C of the beam-current sums (see vcrt_abl_sums_b.slang): adds the 8 x 6 block sums into ONE texel, RG32F: R = sum of the 2304 ABL grid points, G = sum of the 576 HV grid points
 // (the raw sums; the chroma pass divides by 2304 / 576 and by the chassis reference exactly as before).
 #pragma format R32G32_SFLOAT

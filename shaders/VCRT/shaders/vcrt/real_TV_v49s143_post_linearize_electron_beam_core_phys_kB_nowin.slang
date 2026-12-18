@@ -1,4 +1,9 @@
 #version 450
+// VCRT shader chain (The Analog Absolute) - Copyright (C) 2026 Oldpainless
+// SPDX-License-Identifier: GPL-2.0-or-later
+// This program is free software; you can redistribute it and/or modify it under the terms of the GNU General Public License as published by the Free Software Foundation;
+// either version 2 of the License, or (at your option) any later version. This program is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY;
+// without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU General Public License (the LICENSE file) for more details.
 // pkg95 CHANGE CONTROL (BENCH): new switch LAW1 (default 0 = pkg94 exactly). LAW1 1 removes the scanline pre-distortion m^(1/SC_A-1) (SC_A 0.50 -> 1.0, matching the line passes): the downstream path is linear in beam light.
 // pkg90 CHANGE CONTROL: new parameter SAT_SCALE (default 1.06 = the former literal, bit-identical). The G/B saturation knee argument J_pk scales with it; at 1.06 the knee sits just above mid-grey at contrast 0.88, so raising CHASSIS_CONTRAST pushes G/B into the knee while red (linear) is untouched: red/green 1.00 -> 1.10 at grey 128, contrast 0.88 -> 1.00 (measured, pkg76 to pkg83).
 // pkg86 CHANGE CONTROL: new switch SPOT_SHAPE (default 0 = the glass-calibrated pow(I/anchor, SPOT_EXP) law, bit-identical to pkg83). 1 = spot growth SHAPE from the only real colour shadow-mask measurement in the project (NIDL ADA415161 T.II.23-1, ViewSonic P815 vertical 50 % width): flat to ~75 % of the measured current range, then a bloom. Shape only; amplitude stays anchored to the chassis SIGMA_FLOOR. Applies to the spot_g law in this pass; at and below SPOT_I_ANCHOR the spot is held FLAT (g = 1, crossover/aberration-limited; P815 shows no growth between 25 and 50 pct of its range, and below that nothing is measured) instead of shrinking as I^0.16.

@@ -1,4 +1,9 @@
 #version 450
+// VCRT shader chain (The Analog Absolute) - Copyright (C) 2026 Oldpainless
+// SPDX-License-Identifier: GPL-2.0-or-later
+// This program is free software; you can redistribute it and/or modify it under the terms of the GNU General Public License as published by the Free Software Foundation;
+// either version 2 of the License, or (at your option) any later version. This program is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY;
+// without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU General Public License (the LICENSE file) for more details.
 // pkg179 (2026-12-05): ring quadrature reads box-prefiltered copies of the veil texture (VeilL1..L3, vcrt_veil_box2.slang) matched to the tap spacing: removes the angular aliasing of the old point taps (root cause of the non-monotonic glow bands under a bright line, see ringsum). Kernel, ring tables and weights unchanged.
 // pkg128 (2026-11-28, geometry only; LAW1 chain): the 405 mm screen height that was hard-coded here is now the parameter VCRT_SCRH (mm, default 405.0 = MS9-29 / MS-2931, T1: 540.8 x 405.6 mm useful screen), declared in the Chroma, VeilField and Output passes of the LAW1 chain.
 //   Default 405.0: every expression is unchanged (measured pkg127 vs pkg128, donna 1080p: Astro and Aero 0 differing pixels; Blast 1 of 1,555,200 pixels by 1/255, a constant-divide rewrite; the A presets run other passes and never read this). The Sony preset sets 487.7 (KV-32XBR48: 32 in viewable 4:3, Sony operating instructions; 4:3 height = 32 x 0.6 in, T1/T2 derived).

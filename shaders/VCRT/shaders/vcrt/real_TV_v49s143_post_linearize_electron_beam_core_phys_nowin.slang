@@ -1,4 +1,9 @@
 #version 450
+// VCRT shader chain (The Analog Absolute) - Copyright (C) 2026 Oldpainless
+// SPDX-License-Identifier: GPL-2.0-or-later
+// This program is free software; you can redistribute it and/or modify it under the terms of the GNU General Public License as published by the Free Software Foundation;
+// either version 2 of the License, or (at your option) any later version. This program is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY;
+// without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU General Public License (the LICENSE file) for more details.
 // pkg246 CHANGE CONTROL: the pkg245 beam-current factor x1.1370 on the bloom term is REMOVED (bench: it alone raised Blast window light at 90 / 95 / 100 IRE by +6.7 / +12.5 / +8.2 % toward the 8-bit ceiling; the manual's 2:1 window / full-field point cannot separate it from pkg241: 2.10 against 1.93, target 2.0). Blast is again pkg241 here; timing (T1) and veil (T3) from pkg245 stay.
 // pkg245 CHANGE CONTROL (Blast only, CHASSIS_PROFILE > 1.5; Astro / Aero / Sony bit-identical to pkg241): chassis_freq ratios 1.5502 / 2.0128 and active-video times 49170 / 30690 / 25920 ns from the MS-2931 service-manual timing chart (15.734 / 24.39 / 31.67 kHz; T1); (the pkg245 bloom-term beam-current factor x1.1370 is removed again in pkg246, see below).
 // pkg95 CHANGE CONTROL (BENCH): new switch LAW1 (default 0 = pkg94 exactly). LAW1 1 removes the scanline pre-distortion m^(1/SC_A-1) (SC_A 0.50 -> 1.0, matching the line passes): the downstream path is linear in beam light.

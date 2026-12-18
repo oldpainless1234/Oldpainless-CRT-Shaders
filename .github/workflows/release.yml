@@ -13,13 +13,11 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Delete the old v32, v33 and v35 releases (the tags stay)
+      - name: Remove an earlier release r1 and its tag, so it is rebuilt from this commit
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          for t in v32 v33 v35; do
-            gh release delete "$t" --yes || echo "no release $t"
-          done
+          gh release delete r1 --yes --cleanup-tag || echo "no release r1 yet"
       - name: Create the release
         env:
           GH_TOKEN: ${{ github.token }}
