@@ -2,8 +2,8 @@ name: Publish release
 
 on:
   push:
-    tags:
-      - 'r*'
+    branches:
+      - publish-release
 
 permissions:
   contents: write
@@ -24,7 +24,8 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create "${GITHUB_REF_NAME}" \
+          gh release create r1 \
+            --target "${GITHUB_SHA}" \
             "releases/VCRT-CRT-Shaders_R1_build267.zip" \
             --title "VCRT Release 1 (build 267)" \
             --notes-file docs/RELEASE_NOTES_R1.md \
