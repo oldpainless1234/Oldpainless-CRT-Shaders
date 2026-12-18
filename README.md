@@ -2,7 +2,7 @@
 
 **The Analog Absolute.** A 23-pass Slang shader chain that models a cathode-ray tube from the signal to the glass: the video amplifier and its beam limiter, the electron gun, the beam spot, the high-tension supply, the phosphors and their afterglow, the shadow mask or aperture grille, the faceplate and the room hum. It is built to run on a 4K panel, SDR, and to be judged at the glass against the real monitors.
 
-Author: Oldpainless.
+Built by Oldpainless, with Claude (Anthropic), Grok (xAI) and Gemini (Google). Copyright stays with the author (see Licence).
 
 ## The four presets
 
