@@ -1,0 +1,104 @@
+# Install and use
+
+## What you need
+
+* **RetroArch with Slang shader support** (Vulkan video driver recommended; developed and tested on RetroArch 1.22.2 / Vulkan on Batocera v43). Batocera, Windows, Linux and macOS builds all use the same files.
+* A **3840x2160 SDR display**. The tube face is a fixed 4:3 area (2688x2016) centred on a 3840x2160 frame, and the mask is drawn on the real sub-pixels of the panel. It also runs at lower resolutions, with a coarser mask (see Other displays).
+* A GPU that can run a 23-pass chain at 4K. See "Performance" below.
+
+## What is in the zip
+
+```
+shaders/
+  VCRT/
+    VCRT_Astro_City_MS9-29_AUTO_Physics.slangp
+    VCRT_Aero_City_MS9-29_24kHz_Physics.slangp
+    VCRT_Blast_City_MS2931_AUTO_Physics.slangp
+    VCRT_Sony_KV-32XBR48_Physics.slangp
+    shaders/vcrt/   (the shader passes and two small textures; do not rename or move)
+    README.txt
+```
+
+The presets find their shaders by relative path (`shaders/vcrt/...` next to the preset), so keep the `VCRT` folder together.
+
+## Install: RetroArch (Windows, Linux, macOS)
+
+1. Close RetroArch.
+2. Unzip the release into your RetroArch folder so that `shaders/VCRT/` sits inside RetroArch's `shaders` folder (next to `shaders_slang`). If RetroArch uses a different shaders directory (Settings > Directory > Video Shaders), put the `VCRT` folder there instead.
+3. Start RetroArch and a game.
+
+## Install: Batocera
+
+1. From another PC, open the Batocera share (`\\BATOCERA\share` on Windows, `smb://batocera/share` on macOS / Linux) and go to `shaders`. If it does not exist, create it (`/userdata/shaders/`).
+2. Copy the `VCRT` folder from the zip into it, so you have `/userdata/shaders/VCRT/VCRT_Astro_City_MS9-29_AUTO_Physics.slangp` and so on.
+3. Start a game and open the RetroArch menu in the game (the in-game RetroArch menu hotkey of your controller mapping).
+4. Per the Batocera wiki, a per-system preset can also be set in `/userdata/system/batocera.conf` with `<system>-renderer.shader=VCRT/<preset name without .slangp>`. We have not tested that route; the in-game menu route below is the one we use.
+
+## Load a preset
+
+1. In game, open the RetroArch menu: **Quick Menu > Shaders**.
+2. **Video Shaders: On**.
+3. **Load Shader Preset** and browse to the `VCRT` folder. Pick one preset (Astro for most arcade games; Sony for console games on a consumer TV).
+4. **Shader Parameters** lists every control. They open under `[ VCRT ]`. Everything is explained in [PARAMETERS.md](PARAMETERS.md).
+
+To keep the preset for a core or a game: **Quick Menu > Shaders > Save > Save Core Preset** (or Content Directory / Game Preset). That saves your parameter changes without touching the shipped files.
+
+## Recommended RetroArch and display settings
+
+These are the settings the presets were calibrated with.
+
+| Where | Setting |
+|---|---|
+| Settings > Video | Video driver **Vulkan**; Fullscreen; resolution 3840x2160 |
+| Settings > Video > Scaling | **Aspect ratio: Full**, **Integer scale: Off**. The shader draws its own fixed 4:3 face, so the viewport must be the whole screen. Do not use Overscale or Smart integer scaling. |
+| Settings > Video > Output | Video filter: leave it to the preset (the presets set it); HDR **off** (SDR only) |
+| Display | Game mode on; RGB 4:4:4 / full chroma (no chroma subsampling); BT.709; display gamma 2.2 |
+| Shader Parameters | `PANEL_GAMMA` = your display's gamma (2.2); `VCRT_SUBPX` = your panel's sub-pixel layout; `VCRT_PANELH` = your panel's native height |
+
+Set `VCRT_SUBPX` first: the default (3) is the LG WOLED layout (R-W-B-G). For an ordinary RGB LCD or monitor use 1; for a BGR panel 2. The mask will look wrong on the wrong layout.
+
+Use `VCRT_GAMMA_CAL` (on, then off) to show a built-in gamma pattern if you want to check `PANEL_GAMMA` on your display.
+
+## Which preset for which game
+
+* **Astro**: 15 kHz arcade boards (most 1980s-90s arcade games). Shows the whole raster.
+* **Aero**: arcade boards at 24 kHz.
+* **Blast**: high-resolution arcade and console content (Dreamcast, GameCube, PS2 and similar; tri-sync 15 / 24 / 31 kHz).
+* **Sony**: consoles on a consumer TV (NES, SNES, Mega Drive, Saturn, PC Engine, PlayStation). The set hides the outer lines like a TV does (224 of 240 lines visible).
+
+### Vertical (TATE) games
+
+Turn `TATE` on and let the core rotate the picture (for MAME, set the core's Screen Rotation Mode to **libretro**).
+
+### Where does the picture start?
+
+A CRT draws what the signal gives it; it does not re-centre a game. Each game places its own picture inside the raster. The core decides which lines of the raster it hands the shader (for example the PC Engine core's Initial / Last Scanline). For a consumer-signal game that sits too low, use the Sony preset (which models the TV's hidden lines) or raise the core's Initial Scanline: that is the V-position pot. Full discussion in the Known limits section of the README.
+
+## Other displays
+
+* **1080p**: set `VCRT_PANELH` to 1080. The mask lattice is rounded to whole pixels at low resolution, so it is coarser; the picture is otherwise the same.
+* **1440p**: set `VCRT_PANELH` to 1440.
+* **8K**: not tested; there is a spill margin at the face edge we have not verified.
+* **HDR**: not supported. The chain is calibrated for SDR.
+* **LCD / non-WOLED panels**: set `VCRT_SUBPX` to 1 (RGB) or 2 (BGR). Black level and contrast are then limited by the backlight, as with any LCD.
+
+## Performance
+
+The chain is heavy: 23 passes at 4K. On the development machine (ASRock DeskMini X300, Batocera v43) 240p content ran at about 56 to 60 fps, which is why the chain was kept lean. If the frame rate is low:
+
+1. Check you are on **Vulkan**.
+2. Make sure no other shader or overlay is on top.
+3. Reduce the output resolution (and set `VCRT_PANELH` to match).
+
+## Troubleshooting
+
+| Symptom | Fix |
+|---|---|
+| "Invalid #pragma parameter line" or the preset will not load | The `shaders/vcrt` folder must be next to the preset; do not move or rename files inside `VCRT`. |
+| Picture is stretched or the face is off-centre | Aspect ratio **Full**, integer scale **Off**. |
+| Mask shows green / magenta fringes | Wrong `VCRT_SUBPX`. Try 1 (RGB) or 2 (BGR). |
+| Picture too dark | A real CRT is only about 144 nit at 42 ft-L; the beam limiter also dims big white areas. Check `PANEL_GAMMA`, and your TV's brightness / picture mode (Game mode, no dynamic contrast). |
+| Hum bend on the picture | Intentional (mains hum). Set `MAINS_SEL` to 0 (Auto) to lock it to the field rate, or 1 / 2 to choose 50 / 60 Hz. |
+| Edge of a pulled-in raster shows a coloured line | A partly lit triad tints, as on a real mask tube. Not a bug. |
+
+For a bug report please send the preset name, RetroArch version, video driver, display and resolution, core and game, and a screenshot.

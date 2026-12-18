@@ -1,0 +1,6 @@
+VCRT shader chain (The Analog Absolute) - by Oldpainless
+
+Install: keep this VCRT folder together (the presets find shaders/vcrt next to them) inside your RetroArch or Batocera "shaders" folder.
+Load:    Quick Menu > Shaders > Load Shader Preset > VCRT > pick a preset.
+Video:   Vulkan, Aspect ratio Full, Integer scale Off, SDR, 3840x2160. Set VCRT_SUBPX to your panel's sub-pixel layout (3 = LG WOLED, 1 = RGB).
+Docs:    https://github.com/oldpainless1234/Oldpainless-CRT-Shaders  (docs/INSTALL.md and docs/PARAMETERS.md)
