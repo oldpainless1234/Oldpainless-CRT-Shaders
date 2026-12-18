@@ -23,17 +23,17 @@ Full steps for RetroArch and Batocera, and the recommended settings, are in [doc
 
 ## What is modelled
 
-The chain runs in the order the signal takes through a real set:
+The chain follows the path through a real set, from the signal to the viewer's eye:
 
 1. **Signal and scan timing**: line count, 15 / 24 / 31 kHz class, interlace, field rate from the core.
-2. **Chassis colour board**: contrast, sub-contrast, per-colour gain and cut-off, brightness (M51387P-class preamp pots), chroma gain, factory white point.
+2. **Chassis colour board**: contrast, sub-contrast, per-colour gain and cut-off, brightness (M51387P-class preamp pots), chroma gain, factory white point, and the automatic beam limiter (the chassis circuit that pulls the video gain down as the tube draws more current).
 3. **Cathode and gun law**: drive in volts, cut-off and G2, then the single gun law (light = drive^2.5).
-4. **Electron beam**: spot size (focus), spot growth with beam current, horizontal bandwidth, line pitch, scan geometry (size, position, linearity, trapezoid, parallelogram, pincushion, tilt) and the raster edge.
-5. **Beam limiter and high tension**: the automatic beam limiter as the chassis circuit, and the anode (EHT) sag line by line.
+4. **Electron beam**: spot size (focus), spot growth with beam current, horizontal bandwidth, line pitch, the anode (EHT) sag line by line, scan geometry (size, position, linearity, trapezoid, parallelogram, pincushion, tilt), the raster edge, and the convergence error (where the three beams land).
+5. **Shadow mask or aperture grille**: the beam passes the mask or grille: slot / wire pitch in millimetres, pitch growth toward the edges of the curved glass, and the halo of electrons backscattered from the mask.
 6. **Phosphor**: colour and saturation of the phosphors and their power-law afterglow over several fields.
-7. **Glass**: stray light in the faceplate (veil), electron rebound off the mask, faceplate curvature, corner radius, convergence error.
-8. **Mask and panel**: the slot mask or grille drawn on the sub-pixels of your panel (RGB, BGR, and the four white-sub-pixel layouts of LG WOLED panels), with true pitch in millimetres.
-9. **Environment**: mains-frequency hum and ripple that beat against the field rate.
+7. **Glass faceplate**: the light leaves through the glass: stray light in the faceplate (veil), faceplate curvature, corner radius.
+8. **Your panel**: the mask lattice is drawn on the real sub-pixels of your display (RGB, BGR, and the four white-sub-pixel layouts of LG WOLED panels). This is why the shader draws the mask last: it has to land on your panel's pixels, although physically the mask sits before the phosphor and the glass.
+9. **Environment**: mains-frequency hum and ripple, which sway the beam and beat against the field rate.
 
 ## How it was checked
 
