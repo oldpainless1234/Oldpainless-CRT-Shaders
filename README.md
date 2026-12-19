@@ -17,7 +17,7 @@ Built by Oldpainless, with Claude (Anthropic), Grok (xAI) and Gemini (Google). C
 
 1. Unzip the release into your RetroArch or Batocera folder so that `shaders/VCRT/` lands inside your `shaders` folder.
 2. Start a game, open the RetroArch menu: **Quick Menu > Shaders > Load Shader Preset**, open `VCRT`, pick a preset.
-3. Set the video aspect to **Core Provided** (Batocera default, keeps the bezel) or **Full** (plain RetroArch), with integer scaling **Off**, SDR, 3840x2160.
+3. Set the video aspect to **4/3** (Batocera and RetroArch: a fixed 4:3 viewport, keeps the bezel), with integer scaling **Off**, SDR, 3840x2160.
 
 Full steps for RetroArch and Batocera, and the recommended settings, are in [docs/INSTALL.md](docs/INSTALL.md). Every setting is explained in [docs/PARAMETERS.md](docs/PARAMETERS.md).
 

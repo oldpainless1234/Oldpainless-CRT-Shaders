@@ -50,7 +50,7 @@ These are the settings the presets were calibrated with.
 | Where | Setting |
 |---|---|
 | Settings > Video | Video driver **Vulkan**; Fullscreen; resolution 3840x2160 |
-| Settings > Video > Scaling | **Aspect ratio: Core Provided** on Batocera (its default, and it keeps the bezel), **Full** in plain RetroArch, **Integer scale: Off**. The shader draws its own 4:3 face and fits it inside the viewport. Do not use Overscale or Smart integer scaling. |
+| Settings > Video > Scaling | **Aspect ratio: 4/3** (a fixed 4:3 viewport; on Batocera it also keeps the bezel), **Integer scale: Off**. The shader draws its own 4:3 tube face and fits it inside the viewport, so a fixed 4:3 viewport gives the same tube size on every core and every core option. With Core Provided the tube shrinks whenever a core reports a narrower aspect (for example snes9x set to uncorrected, 8:7, about 8% smaller). With Full the face is centred in a 16:9 viewport, and on Batocera Full removes the bezel. Do not use Overscale or Smart integer scaling. |
 | Settings > Video > Output | Video filter: leave it to the preset (the presets set it); HDR **off** (SDR only) |
 | Display | Game mode on; RGB 4:4:4 / full chroma (no chroma subsampling); BT.709; display gamma 2.2 |
 | Shader Parameters | `PANEL_GAMMA` = your display's gamma (2.2); `VCRT_SUBPX` = your panel's sub-pixel layout; `VCRT_PANELH` = your panel's native height |
@@ -95,11 +95,11 @@ The chain is heavy: 23 passes at 4K. On the development machine (ASRock DeskMini
 | Symptom | Fix |
 |---|---|
 | "Invalid #pragma parameter line" or the preset will not load | The `shaders/vcrt` folder must be next to the preset; do not move or rename files inside `VCRT`. |
-| Picture is stretched or the face is off-centre | Aspect ratio **Core Provided** (Batocera) or **Full** (plain RetroArch), integer scale **Off**. |
+| Picture is stretched or the face is off-centre | Aspect ratio **4/3**, integer scale **Off**. |
 | Mask shows green / magenta fringes | Wrong `VCRT_SUBPX`. Try 1 (RGB) or 2 (BGR). |
 | Picture too dark | A real CRT is only about 144 nit at 42 ft-L; the beam limiter also dims big white areas. Check `PANEL_GAMMA`, and your TV's brightness / picture mode (Game mode, no dynamic contrast). |
 | Hum bend on the picture | Intentional (mains hum). Set `MAINS_SEL` to 0 (Auto) to lock it to the field rate, or 1 / 2 to choose 50 / 60 Hz. |
-| Batocera: the bezel disappears when Game Aspect Ratio is Full | Seen on Neo Geo CD in Batocera v44 (SNES and Mega Drive on the default Core Provided were not affected): with Game Aspect Ratio = **Full** Batocera writes no bezel for that system, and with **Core Provided** the bezel returns. This is Batocera's own rule (`bezel()` in `batocera_launch_libretro/emulator.py`): ratio `full` returns no bezel, and so does any numeric ratio wider than 4:3 (16/9, 16/10 and so on). Core Provided, 4/3 and Auto keep it. The shader draws the same 4:3 face either way (in a 4:3 viewport it fills it, in a 16:9 viewport it sits centred), so use Core Provided on any system where you want the bezel. A viewport narrower than 4:3 shrinks the face to fit it. |
+| Batocera: the bezel disappears when Game Aspect Ratio is Full | Seen on Neo Geo CD in Batocera v44 (SNES and Mega Drive on the default Core Provided were not affected): with Game Aspect Ratio = **Full** Batocera writes no bezel for that system, and with **4/3** (or Core Provided) the bezel returns. This is Batocera's own rule (`bezel()` in `batocera_launch_libretro/emulator.py`): ratio `full` returns no bezel, and so does any numeric ratio wider than 4:3 (16/9, 16/10 and so on). 4/3 and Core Provided keep it. The shader draws the same 4:3 face either way (in a 4:3 viewport it fills it, in a 16:9 viewport it sits centred), so use 4/3 on any system where you want the bezel. A viewport narrower than 4:3 shrinks the face to fit it. |
 | Edge of a pulled-in raster shows a coloured line | A partly lit triad tints, as on a real mask tube. Not a bug. |
 
 For a bug report please send the preset name, RetroArch version, video driver, display and resolution, core and game, and a screenshot.
