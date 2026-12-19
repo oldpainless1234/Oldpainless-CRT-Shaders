@@ -95,11 +95,11 @@ The chain is heavy: 23 passes at 4K. On the development machine (ASRock DeskMini
 | Symptom | Fix |
 |---|---|
 | "Invalid #pragma parameter line" or the preset will not load | The `shaders/vcrt` folder must be next to the preset; do not move or rename files inside `VCRT`. |
-| Picture is stretched or the face is off-centre | Aspect ratio **Full**, integer scale **Off**. |
+| Picture is stretched or the face is off-centre | Aspect ratio **Core Provided** (Batocera) or **Full** (plain RetroArch), integer scale **Off**. |
 | Mask shows green / magenta fringes | Wrong `VCRT_SUBPX`. Try 1 (RGB) or 2 (BGR). |
 | Picture too dark | A real CRT is only about 144 nit at 42 ft-L; the beam limiter also dims big white areas. Check `PANEL_GAMMA`, and your TV's brightness / picture mode (Game mode, no dynamic contrast). |
 | Hum bend on the picture | Intentional (mains hum). Set `MAINS_SEL` to 0 (Auto) to lock it to the field rate, or 1 / 2 to choose 50 / 60 Hz. |
-| Batocera: the bezel disappears when Game Aspect Ratio is Full | Seen on Neo Geo CD in Batocera v44 (SNES and Mega Drive on the default Core Provided were not affected): with Game Aspect Ratio = **Full** Batocera writes no bezel for that system, and with **Core Provided** the bezel returns. The shader draws the same 4:3 face either way (in a 4:3 viewport it fills it, in a 16:9 viewport it sits centred), so use Core Provided on any system where you want the bezel. A viewport narrower than 4:3 shrinks the face to fit it. |
+| Batocera: the bezel disappears when Game Aspect Ratio is Full | Seen on Neo Geo CD in Batocera v44 (SNES and Mega Drive on the default Core Provided were not affected): with Game Aspect Ratio = **Full** Batocera writes no bezel for that system, and with **Core Provided** the bezel returns. This is Batocera's own rule (`bezel()` in `batocera_launch_libretro/emulator.py`): ratio `full` returns no bezel, and so does any numeric ratio wider than 4:3 (16/9, 16/10 and so on). Core Provided, 4/3 and Auto keep it. The shader draws the same 4:3 face either way (in a 4:3 viewport it fills it, in a 16:9 viewport it sits centred), so use Core Provided on any system where you want the bezel. A viewport narrower than 4:3 shrinks the face to fit it. |
 | Edge of a pulled-in raster shows a coloured line | A partly lit triad tints, as on a real mask tube. Not a bug. |
 
 For a bug report please send the preset name, RetroArch version, video driver, display and resolution, core and game, and a screenshot.
