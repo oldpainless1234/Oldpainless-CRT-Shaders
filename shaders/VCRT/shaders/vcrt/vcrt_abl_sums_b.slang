@@ -10,7 +10,7 @@
 //   (pkg195: the G channel, the 32 x 18 HV grid sums for the frame-mean HV load, is retired: the EHT drop is solved per scan line from CathodeSrc, vcrt_eht_load.slang; G = 0)
 // [retired in pkg195]  G = the 4 x 3 points of the 32 x 18 HV grid    gp = ((gi + 0.5) / 32, (gj + 0.5) / 18),  gi in [4 bx, 4 bx + 4), gj in [3 by, 3 by + 3)    -> 12 of the 576 points
 // each term max(ElectronPass.a, 0) read at LOD 0 with the nearest filter (filter_linear = false, exactly the sampler the chroma pass used).  Stage C (vcrt_abl_sums_c.slang) adds the 48 blocks.
-#pragma format R32G32_SFLOAT
+#pragma format R32G32B32A32_SFLOAT
 layout(push_constant) uniform Push { vec4 SourceSize; vec4 OriginalSize; vec4 OutputSize; uint FrameCount; } params;
 layout(std140, set = 0, binding = 0) uniform UBO { mat4 MVP; } global;
 #pragma stage vertex

@@ -6,7 +6,7 @@
 // without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU General Public License (the LICENSE file) for more details.
 // pkg182 (2026-12-05): STAGE C of the beam-current sums (see vcrt_abl_sums_b.slang): adds the 8 x 6 block sums into ONE texel, RG32F: R = sum of the 2304 ABL grid points, G = sum of the 576 HV grid points
 // (the raw sums; the chroma pass divides by 2304 / 576 and by the chassis reference exactly as before).
-#pragma format R32G32_SFLOAT
+#pragma format R32G32B32A32_SFLOAT
 layout(push_constant) uniform Push { vec4 SourceSize; vec4 OriginalSize; vec4 OutputSize; uint FrameCount; } params;
 layout(std140, set = 0, binding = 0) uniform UBO { mat4 MVP; } global;
 #pragma stage vertex

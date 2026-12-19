@@ -1,5 +1,11 @@
 # Changelog
 
+## Release 1.2, 2026-12-19: fix for some RetroArch nightly builds (picture unchanged)
+
+* Fixes "Failed to compile shader" / `Failed to find format "R32G32_SFLOAT"` on RetroArch development builds from late 2026, whose shader format parser rejects that name. The two passes that used it (`vcrt_abl_sums_b`, `vcrt_abl_sums_c`) now declare `R32G32B32A32_SFLOAT`, which every RetroArch version accepts.
+* The rendered picture is bit-identical to Release 1.1 on all four presets (checked on the bench, maximum difference 0).
+* Troubleshooting entry added to `docs/INSTALL.md`.
+
 ## Release 1.1, 2026-12-19: video setting correction (shaders unchanged)
 
 * Every shader, preset and texture is byte-identical to Release 1 (build 267).
