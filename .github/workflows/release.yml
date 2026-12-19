@@ -13,18 +13,18 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Remove an earlier release r1 and its tag, so it is rebuilt from this commit
+      - name: Remove an earlier release r1.1 and its tag, so it is rebuilt from this commit
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release delete r1 --yes --cleanup-tag || echo "no release r1 yet"
+          gh release delete r1.1 --yes --cleanup-tag || echo "no release r1.1 yet"
       - name: Create the release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create r1 \
+          gh release create r1.1 \
             --target "${GITHUB_SHA}" \
-            "releases/VCRT-CRT-Shaders_R1_build267.zip" \
-            --title "VCRT Release 1 (build 267)" \
-            --notes-file docs/RELEASE_NOTES_R1.md \
+            "releases/VCRT-CRT-Shaders_R1.1.zip" \
+            --title "VCRT Release 1.1" \
+            --notes-file docs/RELEASE_NOTES_R1.1.md \
             --latest

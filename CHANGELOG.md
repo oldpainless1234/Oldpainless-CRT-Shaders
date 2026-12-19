@@ -1,5 +1,11 @@
 # Changelog
 
+## Release 1.1, 2026-12-19: video setting correction (shaders unchanged)
+
+* Every shader, preset and texture is byte-identical to Release 1 (build 267).
+* Recommended Aspect ratio is now **4/3** (was Full). It keeps the tube the same size on every core, and on Batocera it keeps the bezel (Full removes it).
+* `README.txt` in the zip, `README.md` and `docs/INSTALL.md` updated to match, with a Batocera bezel troubleshooting entry.
+
 ## Release 1 (build 267), 2026-12-18: first public release of the VCRT chain
 
 A complete rebuild. This replaces the earlier LUT-based v32 to v35 presets, which are gone from the repository.
