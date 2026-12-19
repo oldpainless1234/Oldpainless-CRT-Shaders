@@ -95,7 +95,7 @@ The chain is heavy: 23 passes at 4K. On the development machine (ASRock DeskMini
 | Symptom | Fix |
 |---|---|
 | "Invalid #pragma parameter line" or the preset will not load | The `shaders/vcrt` folder must be next to the preset; do not move or rename files inside `VCRT`. |
-| "Failed to compile shader" with `Failed to find format "R32G32_SFLOAT"` in the log | A bug in some RetroArch development (nightly) builds from late 2026: their shader format parser rejects the names `R32G32_SFLOAT` and `R16G16_SFLOAT`. Release 1.1 and earlier use `R32G32_SFLOAT`. **Release 1.2 avoids it**, so download 1.2. Alternatively use a stable RetroArch release (1.22.2 or earlier). |
+| "Failed to compile shader" with `Failed to find format "R32G32_SFLOAT"` in the log | A bug in some RetroArch development (nightly) builds from late 2026: their shader format parser rejects the names `R32G32_SFLOAT` and `R16G16_SFLOAT`. Release 1.1 and earlier use `R32G32_SFLOAT`. **The Release 1.2 test build avoids it** (see the Releases page; it will become 1.2 once confirmed). Alternatively use a stable RetroArch release (1.22.2 or earlier). |
 | Picture is stretched or the face is off-centre | Aspect ratio **4/3**, integer scale **Off**. |
 | Mask shows green / magenta fringes | Wrong `VCRT_SUBPX`. Try 1 (RGB) or 2 (BGR). |
 | Picture too dark | A real CRT is only about 144 nit at 42 ft-L; the beam limiter also dims big white areas. Check `PANEL_GAMMA`, and your TV's brightness / picture mode (Game mode, no dynamic contrast). |
