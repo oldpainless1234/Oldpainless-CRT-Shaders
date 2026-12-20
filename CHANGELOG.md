@@ -1,10 +1,11 @@
 # Changelog
 
-## Release 1.2 TEST BUILD, 2026-12-19: fix for some RetroArch nightly builds (picture unchanged; awaiting confirmation)
+## Release 1.2, 2026-12-20: two compatibility fixes (picture on AMD / Mesa unchanged)
 
-* Fixes "Failed to compile shader" / `Failed to find format "R32G32_SFLOAT"` on RetroArch development builds from late 2026, whose shader format parser rejects that name. The two passes that used it (`vcrt_abl_sums_b`, `vcrt_abl_sums_c`) now declare `R32G32B32A32_SFLOAT`, which every RetroArch version accepts.
-* The rendered picture is bit-identical to Release 1.1 on all four presets (checked on the bench, maximum difference 0).
-* Troubleshooting entry added to `docs/INSTALL.md`.
+* **NVIDIA Vulkan (Windows): green circle fixed.** On NVIDIA's Vulkan driver the picture was normal inside a sharp circle and green only outside it, with coarse scanlines, in all four presets. Cause: 19 shaders (the electron-line passes, cathode emission and chroma lock) declared `precision mediump float;`. Vulkan treats that as permission for 16-bit arithmetic, and NVIDIA's driver uses it. The convergence maths squares distances in millimetres, which overflows a 16-bit float (maximum 65504), producing NaN in red and blue while green, the reference gun, survived. The shaders now declare `precision highp float;` (full 32-bit). AMD / Mesa drivers and OpenGL (glcore) always ran these in 32-bit, which is why they were never affected.
+* **RetroArch development builds: `Failed to find format "R32G32_SFLOAT"` fixed.** Some development (nightly) builds from late 2026 reject that format name. The two passes that used it (`vcrt_abl_sums_b`, `vcrt_abl_sums_c`) now use `R32G32B32A32_SFLOAT`, which every RetroArch version accepts.
+* Verified on the bench: the picture is bit-identical to Release 1.1 on all four presets (maximum difference 0). The NVIDIA fault was reproduced on the bench with a layer that emulates half-precision execution of relaxed-precision values; the old shaders show the circle, the new ones are identical to the normal render.
+* `docs/INSTALL.md`: troubleshooting entries for both faults and for colour fringes in a normal (non-Game) TV picture mode.
 
 ## Release 1.1, 2026-12-19: video setting correction (shaders unchanged)
 

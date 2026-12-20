@@ -13,20 +13,19 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Remove the unconfirmed r1.2 and any earlier r1.2-test, with their tags
+      - name: Remove the superseded r1.2-test pre-release and any earlier r1.2, with their tags
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release delete r1.2 --yes --cleanup-tag || echo "no release r1.2"
-          gh release delete r1.2-test --yes --cleanup-tag || echo "no release r1.2-test yet"
-      - name: Create the test pre-release (never marked Latest)
+          gh release delete r1.2 --yes --cleanup-tag || echo "no release r1.2 yet"
+          gh release delete r1.2-test --yes --cleanup-tag || echo "no release r1.2-test"
+      - name: Create Release 1.2 (the Latest release)
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create r1.2-test \
+          gh release create r1.2 \
             --target "${GITHUB_SHA}" \
-            "releases/VCRT-CRT-Shaders_R1.2-TEST.zip" \
-            --title "VCRT Release 1.2 TEST BUILD (not final)" \
-            --notes-file docs/RELEASE_NOTES_R1.2_TEST.md \
-            --prerelease \
-            --latest=false
+            "releases/VCRT-CRT-Shaders_R1.2.zip" \
+            --title "VCRT Release 1.2" \
+            --notes-file docs/RELEASE_NOTES_R1.2.md \
+            --latest
