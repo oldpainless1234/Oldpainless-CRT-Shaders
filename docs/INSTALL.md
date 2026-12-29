@@ -2,7 +2,7 @@
 
 ## What you need
 
-* **RetroArch with Slang shader support** (Vulkan video driver recommended; developed and tested on RetroArch 1.22.2 / Vulkan on Batocera v43). Batocera, Windows, Linux and macOS builds all use the same files.
+* **RetroArch with Slang shader support** (Vulkan video driver recommended; developed and tested on RetroArch 1.22.2 / Vulkan on Batocera v44). Batocera, Windows, Linux and macOS builds all use the same files.
 * A **3840x2160 SDR display**. The tube face is a fixed 4:3 area (2688x2016) centred on a 3840x2160 frame, and the mask is drawn on the real sub-pixels of the panel. It also runs at lower resolutions, with a coarser mask (see Other displays).
 * A GPU that can run a 23-pass chain at 4K. See "Performance" below.
 
@@ -39,7 +39,7 @@ The presets find their shaders by relative path (`shaders/vcrt/...` next to the 
 1. In game, open the RetroArch menu: **Quick Menu > Shaders**.
 2. **Video Shaders: On**.
 3. **Load Shader Preset** and browse to the `VCRT` folder. Pick one preset (Astro for most arcade games; Sony for console games on a consumer TV).
-4. **Shader Parameters** lists every control. They open under `[ VCRT ]`. Everything is explained in [PARAMETERS.md](PARAMETERS.md).
+4. **Shader Parameters** lists every control. The list starts with `[ VCRT INPUT SIGNAL ]` (readout and pixel clock), then `[ VCRT ]`. Everything is explained in [PARAMETERS.md](PARAMETERS.md).
 
 To keep the preset for a core or a game: **Quick Menu > Shaders > Save > Save Core Preset** (or Content Directory / Game Preset). That saves your parameter changes without touching the shipped files.
 
@@ -55,7 +55,7 @@ These are the settings the presets were calibrated with.
 | Display | Game mode on; RGB 4:4:4 / full chroma (no chroma subsampling); BT.709; display gamma 2.2 |
 | Shader Parameters | `PANEL_GAMMA` = your display's gamma (2.2); `VCRT_SUBPX` = your panel's sub-pixel layout; `VCRT_PANELH` = your panel's native height |
 
-Set `VCRT_SUBPX` first: the default (3) is the LG WOLED layout (R-W-B-G). For an ordinary RGB LCD or monitor use 1; for a BGR panel 2. The mask will look wrong on the wrong layout.
+Set `VCRT_SUBPX` first: the default (1) is an ordinary RGB panel. For an LG WOLED (R-W-B-G) use 3; for a BGR panel 2. The mask will look wrong on the wrong layout. `VCRT_SUBPX_CAL` (boxes or dots, then off) is a test card that shows which layout your panel has.
 
 Use `VCRT_GAMMA_CAL` (on, then off) to show a built-in gamma pattern if you want to check `PANEL_GAMMA` on your display.
 
@@ -65,6 +65,12 @@ Use `VCRT_GAMMA_CAL` (on, then off) to show a built-in gamma pattern if you want
 * **Aero**: arcade boards at 24 kHz.
 * **Blast**: high-resolution arcade and console content (Dreamcast, GameCube, PS2 and similar; tri-sync 15 / 24 / 31 kHz).
 * **Sony**: consoles on a consumer TV (NES, SNES, Mega Drive, Saturn, PC Engine, PlayStation). The set hides the outer lines like a TV does (224 of 240 lines visible).
+
+### The pixel clock and the readout
+
+A CRT has no aspect flag: the picture is as wide as the beam spends time drawing the line, which is the board's pixel clock against the monitor's video window. `VCRT_BOARD_CLK` is **Auto** by default. It looks the clock up from the frame size and the refresh rate the core reports (arcade boards from MAME / FBNeo timing data; on the Sony preset also the NES, SNES, Mega Drive, PlayStation, Saturn, PC Engine, Nintendo 64 and Neo Geo CD rules). So a 256-pixel board on a 6.00 MHz clock sits narrower on the face with bars at the sides, and a picture longer than the window is cropped at the glass. That is what the real monitor does. A game that is not in the table fills the face. Set it to **0 (Off)** to make every picture fill the face, or **2 (Manual)** and type the clock with the three digit lists (6.14 MHz is 6 / 1 / 4).
+
+Turn on `FPS_READOUT` to see what the shader found. The box in the top-left corner shows R refresh rate, H mains-hum beat, A actual frame rate, **P the pixel clock in use** (`--.--` = none), **S the width-coil position in %**, and **V the number of source pixels across the glass**. On the Sony preset, V lets you set `VCRT_WINDOW_LINES` by the number.
 
 ### Vertical (TATE) games
 
@@ -98,10 +104,12 @@ The chain is heavy: 23 passes at 4K. On the development machine (ASRock DeskMini
 | "Failed to compile shader" with `Failed to find format "R32G32_SFLOAT"` in the log | A bug in some RetroArch development (nightly) builds from late 2026: their shader format parser rejects the names `R32G32_SFLOAT` and `R16G16_SFLOAT`. Release 1.1 and earlier use `R32G32_SFLOAT`; **Release 1.2 avoids it.** Alternatively use a stable RetroArch release (1.22.2 or earlier). |
 | NVIDIA (Windows, Vulkan): a sharp circle with the picture normal inside and only green outside, scanlines look coarse | Fixed in **Release 1.2**. Releases 1 and 1.1 declared "relaxed" 16-bit precision (`precision mediump float`) in 19 shaders; NVIDIA's Vulkan driver runs that in half precision, which overflows the convergence maths. 1.2 declares full precision. Switching the video driver to glcore also hid it. AMD / Mesa drivers were never affected. |
 | Picture is stretched or the face is off-centre | Aspect ratio **4/3**, integer scale **Off**. |
-| Mask shows green / magenta fringes | Wrong `VCRT_SUBPX`. Try 1 (RGB) or 2 (BGR). |
+| Picture is narrower than the screen, with black bars at the sides | Normal with the pixel clock on Auto: the board's clock makes the picture that wide (read P in the readout). Set `VCRT_BOARD_CLK` to 0 to fill the face. If the readout shows a clock that is wrong for your core, use Manual. |
+| Picture is cropped at the left and right | The board's clock gives a picture longer than the monitor's window (a slow clock). A real set does the same; `GEO_HSIZE` (negative) pulls the picture in, or set `VCRT_BOARD_CLK` to 0. |
+| Mask shows green / magenta fringes | Wrong `VCRT_SUBPX`. Set it to your panel: 3 = LG WOLED, 1 = RGB, 2 = BGR (the `VCRT_SUBPX_CAL` test card shows which). |
 | Magenta / green colour fringes on the picture in a normal (non-Game) TV picture mode | A TV picture mode other than Game usually subsamples colour (4:2:2 / 4:2:0), which cannot carry the fine red / green / blue phosphor stripes. Use **Game mode** (4:4:4). If you cannot, try `VCRT_CHROMA` = 1 (Mask Colour: Neutral). |
 | Picture too dark | A real CRT is only about 144 nit at 42 ft-L; the beam limiter also dims big white areas. Check `PANEL_GAMMA`, and your TV's brightness / picture mode (Game mode, no dynamic contrast). |
-| Hum bend on the picture | Intentional (mains hum). Set `MAINS_SEL` to 0 (Auto) to lock it to the field rate, or 1 / 2 to choose 50 / 60 Hz. |
+| Hum bend on the picture | Intentional (mains hum). `MAINS_SEL` 0 (Auto, the default) locks it to the refresh rate; choose 1 / 2 for 50 / 60 Hz mains (set 1 in the UK / EU to see 60 Hz content beat against it). |
 | Batocera: the bezel disappears when Game Aspect Ratio is Full | Seen on Neo Geo CD in Batocera v44 (SNES and Mega Drive on the default Core Provided were not affected): with Game Aspect Ratio = **Full** Batocera writes no bezel for that system, and with **4/3** (or Core Provided) the bezel returns. This is Batocera's own rule (`bezel()` in `batocera_launch_libretro/emulator.py`): ratio `full` returns no bezel, and so does any numeric ratio wider than 4:3 (16/9, 16/10 and so on). 4/3 and Core Provided keep it. The shader draws the same 4:3 face either way (in a 4:3 viewport it fills it, in a 16:9 viewport it sits centred), so use 4/3 on any system where you want the bezel. A viewport narrower than 4:3 shrinks the face to fit it. |
 | Edge of a pulled-in raster shows a coloured line | A partly lit triad tints, as on a real mask tube. Not a bug. |
 

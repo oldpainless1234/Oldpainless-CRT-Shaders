@@ -1,6 +1,6 @@
 # VCRT parameter reference
 
-Every control in the RetroArch menu (Quick Menu > Shaders > Shader Parameters), in the order the menu shows them. The list opens under `[ VCRT ]`.
+Every control in the RetroArch menu (Quick Menu > Shaders > Shader Parameters), in the order the menu shows them. The list opens with `[ VCRT INPUT SIGNAL ]` (the readout, the pixel clock and everything that describes the incoming signal), followed by `[ VCRT ]`.
 
 Each entry gives the menu name, the shader default, the range, what the preset sets for the four presets (Astro / Aero / Blast / Sony; `-` = the preset leaves the shader default), and who it is for:
 
@@ -11,20 +11,65 @@ Each entry gives the menu name, the shader default, the range, what the preset s
 Changing a value only changes the picture for that session unless you save it (Quick Menu > Shaders > Save > Save Core / Content Directory / Game Preset). Save a preset under a new name; do not overwrite the shipped files.
 
 
+## VCRT Input Signal
+
+**Readout (R refresh, H hum, A actual, P clock, S size, V px)**  
+`FPS_READOUT` | default 0 | range 0 to 1 (step 1) | presets: - / - / - / - | for: user  
+Shows a readout box in the top-left corner of the picture. Display only: the picture is unchanged. R = refresh rate every time constant runs on; H = beat of the mains hum against it in Hz (0.00 = locked); A = the rate the frames actually arrive at (wall clock); P = pixel clock in use, MHz (`--.--` = none, the picture fills the face); S = H-size coil position in % (00.00 = factory width); V = source pixels across the glass. Use it to see which clock Auto found and to set the overscan lines. Off for play.
+
+**Pixel clock: 0 Off, 1 Auto (game table), 2 Manual**  
+`VCRT_BOARD_CLK` | default 1 | range 0 to 2 (step 1) | presets: 1 / 1 / 1 / 1 | for: user  
+The board's pixel (dot) clock, which says where the raster is drawn. A CRT has no aspect flag: the picture is as wide as the beam spends time drawing the line, width = source pixels / (pixel clock x the monitor's video window). A 256-pixel board on a 6.00 MHz clock draws 42.7 us of the MS9-29's 50.0 us window, so it sits narrower on the face with bars at the sides; a faster clock narrows the picture, a slower one widens it (and a picture longer than the window is cropped at the glass, not squeezed). The clock changes only where the picture sits. The beam's sweep speed, the focus spot and the amplifier blur are lengths on the glass and do not change with it (in source pixels they scale with the clock), and the light per area follows the width coil only. 0 = Off: the raster fills the face, as in Release 1.2. 1 = Auto (default): the clock is looked up from the frame size and the refresh rate the core reports: arcade boards from MAME and FBNeo timing data (with hardware sources for Cave, Metro, Williams and Neo Geo boards) and, on the Sony preset, the home-console rules (NES, SNES, Master System, Mega Drive, PlayStation, Saturn, PC Engine, Nintendo 64 NTSC and PAL, Neo Geo). No match = the picture fills the face; a clock is never guessed. 2 = Manual: the clock typed with the three digit controls below. The readout row P shows the clock in use.
+
+**Manual pixel clock MHz: units digit**  
+`VCRT_BOARD_MHZ_I` | default 0 | range 0 to 16 (step 1) | presets: 0 / 0 / 0 / 0 | for: user  
+Units digit of the manual pixel clock. Used only when Pixel clock is 2 (Manual). Clock = units + 0.1 x tenths + 0.01 x hundredths, in MHz: 6.00 is 6 / 0 / 0, 6.14 is 6 / 1 / 4. Three short lists, because RetroArch has no keypad for shader parameters.
+
+**Manual pixel clock MHz: tenths digit**  
+`VCRT_BOARD_MHZ_T` | default 0 | range 0 to 9 (step 1) | presets: 0 / 0 / 0 / 0 | for: user  
+Tenths digit of the manual pixel clock (see the units digit).
+
+**Manual pixel clock MHz: hundredths digit**  
+`VCRT_BOARD_MHZ_H` | default 0 | range 0 to 9 (step 1) | presets: 0 / 0 / 0 / 0 | for: user  
+Hundredths digit of the manual pixel clock (see the units digit).
+
+**Refresh rate Hz (0 = core's own if known, else 59.94)**  
+`FIELD_HZ` | default 0 | range 0 to 75 (step 0.01) | presets: - / - / - / - | for: user  
+Refresh rate in Hz that every time constant runs on (phosphor persistence, ABL, EHT, mains hum). 0 = the rate the core reports (RetroArch frame-time uniforms), else 59.94. Set by hand (for example 50) only if the core does not report the real rate.
+
+**Mains hum: 0 Auto (follows refresh rate), 1 50 Hz, 2 60 Hz**  
+`MAINS_SEL` | default 0 | range 0 to 2 (step 1) | presets: - / - / - / - | for: user  
+Mains frequency of the room the tube stands in, for the stray-field hum and supply ripple: 0 = Auto (default; follows the refresh rate: above 55 Hz = 60 Hz mains, else 50 Hz, so the hum bend is locked as on a set built for that supply), 1 = 50 Hz, 2 = 60 Hz. 60 Hz content on 50 Hz mains gives the 10 Hz beat a real UK set would show: set 1 on 50 Hz mains (UK / EU) if you want that. The mains of your room is not in the signal, so Auto is a region match, not a measurement.
+
+**Line rate: 0 Auto, 1 15 kHz, 2 24 kHz, 3 31 kHz (Astro 3 = mod)**  
+`CHASSIS_SYNC` | default 0 | range 0 to 3 (step 1) | presets: 0 / 2 / 0 / 1 | for: user  
+Horizontal scan class: 0 Auto, 1 = 15 kHz, 2 = 24 kHz, 3 = 31 kHz. Auto reads the line count: interlaced or up to ~296 lines = 15 kHz, ~296-400 lines = 24 kHz, above ~400 lines = 31 kHz (31 kHz only on the Eizo profile). It sets the line rate used for the mains-hum phase and the line timing. Aero forces 2, Sony forces 1.
+
+**Interlace detection (0 off, 1 on)**  
+`INTERLACE_MODE` | default 1 | range 0 to 5 (step 1) | presets: 1 / 1 / 1 / 1 | for: user  
+Interlace detection master switch: 0 = off, above 0 = on. When on, a frame with INTERLACE_LINES or more lines is treated as an interlaced field (one line per field).
+
+**Interlace: Auto/Force Prog/Force Interlace**  
+`USER_INTERLACE` | default 0 | range 0 to 2 (step 1) | presets: - / 1 / 1 / - | for: user  
+Manual override of interlace detection: 0 = automatic, 1 = force progressive, 2 = force interlaced. Aero and Blast force progressive (24 and 31 kHz modes are not interlaced).
+
+**Treat as interlaced from this many source lines**  
+`INTERLACE_LINES` | default 375 | range 0 to 800 (step 25) | presets: 400 / 800 / 800 / 400 | for: user  
+A frame of this many lines or more cannot be a 15 kHz progressive signal (262.5 lines per 59.94 Hz field, 312.5 per 50 Hz field), so it is flagged as an interlaced field. Astro and Sony: 400. Aero and Blast: 800 (never, their high-line modes are progressive).
+
+**Overscan: visible lines of 240 (0 = all)**  
+`VCRT_WINDOW_LINES` | default 0 | range 0 to 248 (step 1) | presets: - / - / - / 224 | for: user  
+Visible window (consumer overscan): how many lines of a 240-line raster are on the face; the rest are scanned but hidden. 0 = the whole raster (arcade chassis, 0 % overscan). Sony preset 224 (8 lines hidden top and bottom). Frames of 249 lines or more are shown whole. On the Sony it is one overscan zoom on both axes: the visible width is the same fraction of the video window (48.67 us at 224 lines), so the pixel clock decides how many source pixels fit across the glass. The readout row V counts them, so this can be set by the number.
+
 ## VCRT Chassis
 
 **Chassis: 0 Nanao MS9-29, 1 Sony KV-32XBR48, 2 Eizo MS-2931**  
 `CHASSIS_PROFILE` | default 0 | range 0 to 2 (step 1) | presets: 0 / 0 / 2 / 1 | for: user  
 Which chassis is modelled: 0 = Nanao MS9-29 (Astro, Aero), 1 = Sony KV-32XBR48, 2 = Eizo MS-2931 (Blast). Selects the chassis circuit constants (ABL sense network, colour board, saturation law). Each preset sets it; changing it on another preset gives that chassis's electronics on the wrong tube.
 
-**Chassis Sync: 0 Auto, 1 15k, 2 24k, 3 31k (Astro 3 = mod)**  
-`CHASSIS_SYNC` | default 0 | range 0 to 3 (step 1) | presets: 0 / 2 / 0 / 1 | for: user  
-Horizontal scan class: 0 Auto, 1 = 15 kHz, 2 = 24 kHz, 3 = 31 kHz. Auto reads the line count: interlaced or up to ~296 lines = 15 kHz, ~296-400 lines = 24 kHz, above ~400 lines = 31 kHz (31 kHz only on the Eizo profile). It sets the line rate used for the mains-hum phase and the line timing. Aero forces 2, Sony forces 1.
-
 **Tube turned 90 deg (TATE)**  
 `TATE` | default 0 | range 0 to 1 (step 1) | presets: - / - / - / - | for: user  
 Tube turned 90 degrees (TATE cabinet). Scanlines then run vertically; curvature, size and position controls swap axes. Turn on when a core delivers a rotated picture for a vertical game.
-
 
 ## VCRT Tone / Video
 
@@ -52,7 +97,6 @@ Automatic beam limiter. 1 = the chassis circuit (the video gain falls with the m
 `VCRT_WP` | default 0 | range 0 to 7 (step 1) | presets: 0 / 0 / 0 / 0 | for: user  
 White point (factory white balance). 0 = D65 (default, all presets), 1 = D55, 2 = D75, 3 = D93 (9305 K, Japanese monitor white), 4 = MS9-29 service-manual white (x .274 y .280), 5 = MS9-29 warm tolerance corner (x .294 y .300), 6 = MS-2931 manual white (x .285 y .285), 7 = custom (VCRT_WPX / VCRT_WPY). Lowers the strongest gun's share so the white level falls, never clips.
 
-
 ## VCRT White Balance
 
 **Remote Board: R Input Gain (VR280) volts**  
@@ -79,30 +123,6 @@ Green cut-off / bias (VR202), cathode volts. See R cut-off.
 `NANAO_B_CUTOFF_V` | default 0 | range -15 to 15 (step 0.1) | presets: 0 / 0 / 0 / 0 | for: operator (service pots)  
 Blue cut-off / bias (VR203), cathode volts. See R cut-off.
 
-
-## VCRT Signal
-
-**Interlace detection (0 off, 1 on)**  
-`INTERLACE_MODE` | default 1 | range 0 to 5 (step 1) | presets: 1 / 1 / 1 / 1 | for: user  
-Interlace detection master switch: 0 = off, above 0 = on. When on, a frame with INTERLACE_LINES or more lines is treated as an interlaced field (one line per field).
-
-**Interlace: Auto/Force Prog/Force Interlace**  
-`USER_INTERLACE` | default 0 | range 0 to 2 (step 1) | presets: - / 1 / 1 / - | for: user  
-Manual override of interlace detection: 0 = automatic, 1 = force progressive, 2 = force interlaced. Aero and Blast force progressive (24 and 31 kHz modes are not interlaced).
-
-**Treat as interlaced from this many source lines**  
-`INTERLACE_LINES` | default 375 | range 0 to 800 (step 25) | presets: 400 / 800 / 800 / 400 | for: user  
-A frame of this many lines or more cannot be a 15 kHz progressive signal (262.5 lines per 59.94 Hz field, 312.5 per 50 Hz field), so it is flagged as an interlaced field. Astro and Sony: 400. Aero and Blast: 800 (never, their high-line modes are progressive).
-
-**Field rate Hz (0 = core fps if known, else 59.94)**  
-`FIELD_HZ` | default 0 | range 0 to 75 (step 0.01) | presets: - / - / - / - | for: user  
-Field rate in Hz that every time constant runs on (phosphor persistence, ABL, EHT, mains hum). 0 = the rate the core reports (RetroArch frame-time uniforms), else 59.94. Set by hand (for example 50) only if the core does not report the real rate.
-
-**Mains hum: 0 Auto (follows field rate), 1 50 Hz, 2 60 Hz**  
-`MAINS_SEL` | default 1 | range 0 to 2 (step 1) | presets: - / - / - / - | for: user  
-Mains frequency of the room the tube stands in, for the stray-field hum and supply ripple: 0 = Auto (follows the field rate: above 55 Hz = 60 Hz mains, else 50 Hz, so the hum bend is locked as on a set built for that supply), 1 = 50 Hz (default), 2 = 60 Hz. 60 Hz content on 50 Hz mains gives the 10 Hz beat a real UK set would show. The mains of your room is not in the signal, so Auto is a region match, not a measurement.
-
-
 ## VCRT Beam
 
 **Beam: Physical Spot/Screen-Height Ratio (chassis-specific)**  
@@ -120,7 +140,6 @@ How much the spot grows with beam current (spot = focus sigma x growth law). 1.0
 **Beam: Emission Curve**  
 `BLOOM_EXP` | default 1.5 | range 1 to 2.5 (step 0.05) | presets: 1.5 / 1.5 / 1.5 / 1.5 | for: designer  
 Beam current against grid drive: I ~ (drive)^BLOOM_EXP. 1.5 = the space-charge (Child-Langmuir) law of the gun.
-
 
 ## VCRT Geometry / Convergence
 
@@ -152,12 +171,11 @@ Red-to-blue misconvergence at the centre of the screen, mm. 0.30 default (a norm
 `CONV_CORNER_MM` | default 1.2 | range 0 to 3 (step 0.05) | presets: - / - / - / - | for: user  
 Misconvergence at the corners, mm, rising with distance from the centre. 1.2 default. 0 = off (no corner error).
 
-
 ## VCRT Deflection Board
 
 **Deflection: H Size (VR285) %**  
 `GEO_HSIZE` | default 0 | range -10 to 10 (step 0.1) | presets: 0 / 0 / 0 / 0 | for: operator (service pots)  
-Deflection board H size (VR285), %. Pull negative to underscan: the raster no longer fills the face and the strip it leaves is black. The size pot enlarges or shrinks the picture, not the beam spot.
+Deflection board H size (VR285), %. Pull negative to underscan: the raster no longer fills the face and the strip it leaves is black. The size pot enlarges or shrinks the picture, not the beam spot. It is one fixed setting, as on the real set: it does not follow the game. A picture longer than the video window (a slow pixel clock) is cropped at the glass, a shorter one leaves bars at the sides; this pot (inside the H.S.LIM limit) is what changes that. The Sony has this coil too (HSIZ).
 
 **Deflection: V Size (VR287) %**  
 `GEO_VSIZE` | default 0 | range -10 to 10 (step 0.1) | presets: 0 / 0 / 0 / 0 | for: operator (service pots)  
@@ -172,8 +190,8 @@ H position (VR286), % of the width.
 V position (VR288), % of the height.
 
 **Deflection: H Size Limit (H.S.LIM VR452) %**  
-`GEO_HSLIM` | default 10 | range 0 to 10 (step 0.1) | presets: 10 / 10 / 10 / 10 | for: operator (service pots)  
-H size limit (H.S.LIM VR452), %: the travel limit of H size. 10 = top of travel (inactive).
+`GEO_HSLIM` | default 10 | range 0 to 10 (step 0.1) | presets: 3.85 / 3.85 / 1.89 / 3.85 | for: operator (service pots)  
+H size limit (H.S.LIM VR452), %: how far the width coil can widen the picture past its factory width. Set per chassis from the service manuals: the Nanao MS-2932 alignment puts the everyday picture 10 mm inside the bezel and the size limit at the bezel (540/520 - 1 = 3.85 %), the Eizo MS-2931 puts it 5 mm inside (1.89 %). The MS9-29 and the Sony manuals give no figure, so they reuse 3.85 % (an assumption). On the Sony the coil is the HSIZ register of the CXA2025AS. The coil shrinks down to -10 %.
 
 **Deflection: V Linearity (VR401) % pitch at ends**  
 `GEO_VLIN` | default 0 | range -10 to 10 (step 0.1) | presets: 0 / 0 / 0 / 0 | for: operator (service pots)  
@@ -194,11 +212,6 @@ Side pincushion (SPC15 VR450), % bow of the vertical edges.
 **Yoke: Tilt (mechanical) deg**  
 `GEO_TILT` | default 0 | range -2 to 2 (step 0.05) | presets: 0 / 0 / 0 / 0 | for: operator (service pots)  
 Yoke tilt (mechanical), degrees.
-
-**Visible window, lines of a 240 raster (0 whole)**  
-`VCRT_WINDOW_LINES` | default 0 | range 0 to 248 (step 1) | presets: - / - / - / 224 | for: user  
-Visible window (consumer overscan): how many lines of a 240-line raster are on the face; the rest are scanned but hidden. 0 = the whole raster (arcade chassis, 0 % overscan). Sony preset 224 (8 lines hidden top and bottom). Frames of 249 lines or more are shown whole.
-
 
 ## VCRT Mask
 
@@ -226,7 +239,6 @@ Width of each phosphor stripe as a fraction of the colour pitch (one third of th
 `VCRT_DOT_R` | default 0.175 | range 0.08 to 0.3 (step 0.01) | presets: - / - / - / - | for: designer  
 Phosphor dot radius, mm. Used by the delta (dot) mask type only.
 
-
 ## VCRT Mask On Glass
 
 **V40 Mask Pitch Growth H-Edge**  
@@ -249,12 +261,15 @@ Viewing distance, mm, for the glass-view perspective of the mask lattice. 0 = or
 `VCRT_GLASS_T` | default 13.3 | range 6 to 25 (step 0.1) | presets: 13.3 / 13.3 / 13.3 / 13.3 | for: designer  
 Faceplate glass thickness, mm. Scales the width of the faceplate halo (glass veil). 13.3.
 
-
 ## VCRT Your Display
 
 **V40 Panel Layout 0Off 1RGB 2BGR 3RWBG 4RGWB 5WBGR 6BWRG**  
-`VCRT_SUBPX` | default 3 | range 0 to 6 (step 1) | presets: 3 / 3 / 3 / 3 | for: user  
-Your panel's sub-pixel layout: 0 = off (no sub-pixel model), 1 = RGB, 2 = BGR, 3 = RWBG (LG WOLED, default), 4 = RGWB, 5 = WBGR, 6 = BWRG. The mask is drawn on the real sub-pixels of the panel, so this must match your display. Use 1 for an ordinary RGB LCD or OLED monitor, 2 for BGR.
+`VCRT_SUBPX` | default 1 | range 0 to 6 (step 1) | presets: 1 / 1 / 1 / 1 | for: user  
+Your panel's sub-pixel layout: 0 = off (no sub-pixel model), 1 = RGB (default), 2 = BGR, 3 = RWBG (LG WOLED), 4 = RGWB, 5 = WBGR, 6 = BWRG. The mask is drawn on the real sub-pixels of the panel, so this must match your display. Use 1 for an ordinary RGB LCD or OLED monitor, 2 for BGR.
+
+**V42 Layout card 0Off 1Boxes 2Dots**  
+`VCRT_SUBPX_CAL` | default 0 | range 0 to 2 (step 1) | presets: 0 / 0 / 0 / 0 | for: user  
+A test card for finding your panel's sub-pixel layout, drawn with the mask, veil and dither off. 1 = Boxes: six boxes, the digit under each is a `VCRT_SUBPX` value; each box has a yellow half and a magenta half of vertical bars (two primaries only, so a white sub-pixel stays dark). Look from 50 to 100 cm in Game / PC mode with no sharpening: the box for your real layout has clean single-colour bars, the others show red / green or red / blue edges. 2 = Dots: one-pixel yellow, cyan and magenta lines for a phone macro lens or magnifier, with a key on the left showing which sub-pixel slots light for each layout; match what you see to a row. Use it if you cannot see the difference between the boxes (it is small on a white-sub-pixel panel). 0 = off (leave off to play).
 
 **V40 Mask Colour 0RGB 1Neutral 2WOLED**  
 `VCRT_CHROMA` | default 2 | range 0 to 2 (step 1) | presets: 0 / 0 / 0 / 0 | for: user  
@@ -275,11 +290,6 @@ Gamma of your display, as the encode exponent the output is written with. 2.2 de
 **V42 Panel gamma calibration pattern 0Off 1On**  
 `VCRT_GAMMA_CAL` | default 0 | range 0 to 1 (step 1) | presets: 0 / 0 / 0 / 0 | for: user  
 Shows a built-in panel gamma calibration pattern (V42) so you can check PANEL_GAMMA on your display. 0 = off (leave off to play).
-
-**Show field-rate readout (F fps, B beat Hz, T wall)**  
-`FPS_READOUT` | default 0 | range 0 to 1 (step 1) | presets: - / - / - / - | for: user  
-Shows a field-rate readout on the picture: F = field rate used, B = beat frequency between mains and the field rate, T = wall-clock rate. Diagnostic; off for play.
-
 
 ## VCRT Designer (Tube And Chassis Model)
 
@@ -324,8 +334,8 @@ Sag of the extra-high-tension (final anode) voltage for a full white field, as a
 Time constant of the anode (aquadag) reservoir, ms. 4.7.
 
 **V40 Glass Veil Percent**  
-`VCRT_VEILP` | default 0.66 | range 0 to 5 (step 0.05) | presets: - / - / 1.347 / - | for: designer  
-Glass veil: the share of the light scattered in the faceplate into a halo, in percent. 0.66 default; Blast 1.347.
+`VCRT_VEILP` | default 0.98 | range 0 to 5 (step 0.05) | presets: - / - / 2 / - | for: designer  
+Glass veil: the share of the light scattered in the faceplate into a halo, in percent. 0.98 default (the glass Monte Carlo with the sourced reflectance of a stripe / slot screen, 0.43, at the MS9-29 faceplate transmission of 39 %); Blast 2.00 (MS-2931, 49 %).
 
 **V40 Mask Peak Light**  
 `VCRT_MASK_PEAK` | default 2 | range 1 to 8 (step 0.05) | presets: 3.7546 / 3.7546 / 3.7546 / 3.0352 | for: designer  

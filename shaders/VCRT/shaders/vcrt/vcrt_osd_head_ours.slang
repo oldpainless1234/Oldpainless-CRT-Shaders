@@ -22,10 +22,22 @@ layout(std140, set = 0, binding = 0) uniform UBO
 } global;
 
 
+#pragma parameter bogus_vcrt_vcrt_input_signal "[ VCRT INPUT SIGNAL ]:" 0.0 0.0 1.0 1.0
+#pragma parameter FPS_READOUT "Readout (R refresh, H hum, A actual, P clock, S size, V px)" 0.0 0.0 1.0 1.0
+#pragma parameter VCRT_BOARD_CLK "          Pixel clock: 0 Off, 1 Auto (game table), 2 Manual" 1.0 0.0 2.0 1.0
+#pragma parameter VCRT_BOARD_MHZ_I "          Manual pixel clock MHz: units digit" 0.0 0.0 16.0 1.0
+#pragma parameter VCRT_BOARD_MHZ_T "          Manual pixel clock MHz: tenths digit" 0.0 0.0 9.0 1.0
+#pragma parameter VCRT_BOARD_MHZ_H "          Manual pixel clock MHz: hundredths digit" 0.0 0.0 9.0 1.0
+#pragma parameter FIELD_HZ "Refresh rate Hz (0 = core's own if known, else 59.94)" 0.0 0.0 75.0 0.01
+#pragma parameter MAINS_SEL "Mains hum: 0 Auto (follows refresh rate), 1 50 Hz, 2 60 Hz" 0.0 0.0 2.0 1.0
+#pragma parameter CHASSIS_SYNC      "Line rate: 0 Auto, 1 15 kHz, 2 24 kHz, 3 31 kHz (Astro 3 = mod)" 0.0000  0.00 3.00 1.00
+#pragma parameter INTERLACE_MODE "          Interlace detection (0 off, 1 on)" 1.0 0.0 5.0 1.0
+#pragma parameter USER_INTERLACE    "Interlace: Auto/Force Prog/Force Interlace" 0.0 0.0 2.0 1.0
+#pragma parameter INTERLACE_LINES "          Treat as interlaced from this many source lines" 375.0 0.0 800.0 25.0
+#pragma parameter VCRT_WINDOW_LINES "          Overscan: visible lines of 240 (0 = all)" 0.0 0.0 248.0 1.0
 #pragma parameter bogus_vcrt_vcrt "[ VCRT ]:" 0.0 0.0 1.0 1.0
 #pragma parameter bogus_vcrt_vcrt_chassis "[ VCRT CHASSIS ]:" 0.0 0.0 1.0 1.0
 #pragma parameter CHASSIS_PROFILE   "Chassis: 0 Nanao MS9-29, 1 Sony KV-32XBR48, 2 Eizo MS-2931" 0.0000  0.00 2.00 1.00
-#pragma parameter CHASSIS_SYNC      "Chassis Sync: 0 Auto, 1 15k, 2 24k, 3 31k (Astro 3 = mod)" 0.0000  0.00 3.00 1.00
 #pragma parameter TATE "          Tube turned 90 deg (TATE)" 0.0 0.0 1.0 1.0
 #pragma parameter bogus_vcrt_vcrt_tone_video "[ VCRT TONE / VIDEO ]:" 0.0 0.0 1.0 1.0
 #pragma parameter CHASSIS_CONTRAST_V "Remote Board: Contrast (VR283) volts" 7.19 3.67 10.0 0.01
@@ -41,12 +53,6 @@ layout(std140, set = 0, binding = 0) uniform UBO
 #pragma parameter NANAO_R_CUTOFF_V "Chassis: R Cut-off / Bias (VR201) cathode volts" 0.0 -15.0 15.0 0.1
 #pragma parameter NANAO_G_CUTOFF_V "Chassis: G Cut-off / Bias (VR202) cathode volts" 0.0 -15.0 15.0 0.1
 #pragma parameter NANAO_B_CUTOFF_V "Chassis: B Cut-off / Bias (VR203) cathode volts" 0.0 -15.0 15.0 0.1
-#pragma parameter bogus_vcrt_vcrt_signal "[ VCRT SIGNAL ]:" 0.0 0.0 1.0 1.0
-#pragma parameter INTERLACE_MODE "          Interlace detection (0 off, 1 on)" 1.0 0.0 5.0 1.0
-#pragma parameter USER_INTERLACE    "Interlace: Auto/Force Prog/Force Interlace" 0.0 0.0 2.0 1.0
-#pragma parameter INTERLACE_LINES "          Treat as interlaced from this many source lines" 375.0 0.0 800.0 25.0
-#pragma parameter FIELD_HZ "Field rate Hz (0 = core fps if known, else 59.94)" 0.0 0.0 75.0 0.01
-#pragma parameter MAINS_SEL "Mains hum: 0 Auto (follows field rate), 1 50 Hz, 2 60 Hz" 1.0 0.0 2.0 1.0
 #pragma parameter bogus_vcrt_vcrt_beam "[ VCRT BEAM ]:" 0.0 0.0 1.0 1.0
 #pragma parameter SIGMA_FLOOR       "Beam: Physical Spot/Screen-Height Ratio (chassis-specific)"     0.900  0.050 2.000 0.01
 #pragma parameter HORIZ_SHARP       "Beam: Horizontal Focus" 0.26  0.02 1.50 0.01
@@ -71,7 +77,6 @@ layout(std140, set = 0, binding = 0) uniform UBO
 #pragma parameter GEO_PARA "Deflection: Parallelogram (PARA VR552) deg" 0.0 -2.0 2.0 0.05
 #pragma parameter GEO_SPC "Deflection: Side Pincushion (SPC15 VR450) % bow" 0.0 -3.0 3.0 0.1
 #pragma parameter GEO_TILT "Yoke: Tilt (mechanical) deg" 0.0 -2.0 2.0 0.05
-#pragma parameter VCRT_WINDOW_LINES "          Visible window, lines of a 240 raster (0 whole)" 0.0 0.0 248.0 1.0
 #pragma parameter bogus_vcrt_vcrt_mask "[ VCRT MASK ]:" 0.0 0.0 1.0 1.0
 #pragma parameter VCRT_MTYPE "          V40 Mask 0Delta 1Slot 2Grille" 1.0 0.0 2.0 1.0
 #pragma parameter VCRT_PH "          V40 Triad Pitch H mm" 0.72 0.30 1.20 0.01
@@ -86,13 +91,13 @@ layout(std140, set = 0, binding = 0) uniform UBO
 #pragma parameter VCRT_MD "          V40 Mask Glass View Distance mm 0Ortho" 0.0 0.0 10000.0 50.0
 #pragma parameter VCRT_GLASS_T "          V40 Glass Faceplate Thickness mm" 13.3 6.0 25.0 0.1
 #pragma parameter bogus_vcrt_vcrt_your_display "[ VCRT YOUR DISPLAY ]:" 0.0 0.0 1.0 1.0
-#pragma parameter VCRT_SUBPX "    V40 Panel Layout 0Off 1RGB 2BGR 3RWBG 4RGWB 5WBGR 6BWRG" 3.0 0.0 6.0 1.0
+#pragma parameter VCRT_SUBPX "    V40 Panel Layout 0Off 1RGB 2BGR 3RWBG 4RGWB 5WBGR 6BWRG" 1.0 0.0 6.0 1.0
+#pragma parameter VCRT_SUBPX_CAL "          V42 Layout card 0Off 1Boxes 2Dots" 0.0 0.0 2.0 1.0
 #pragma parameter VCRT_CHROMA "          V40 Mask Colour 0RGB 1Neutral 2WOLED" 2.0 0.0 2.0 1.0
 #pragma parameter VCRT_PANELH "          V40 Panel Native Height px" 2160.0 540.0 4320.0 1.0
 #pragma parameter VCRT_WHITE "          Display Headroom: CRT White vs SDR Ceiling" 1.0 0.20 1.00 0.005
 #pragma parameter PANEL_GAMMA "          Panel gamma (encode exponent)" 2.2 1.0 5.0 0.05
 #pragma parameter VCRT_GAMMA_CAL "          V42 Panel gamma calibration pattern 0Off 1On" 0.0 0.0 1.0 1.0
-#pragma parameter FPS_READOUT "Show field-rate readout (F fps, B beat Hz, T wall)" 0.0 0.0 1.0 1.0
 #pragma parameter bogus_vcrt_vcrt_designer_tube_and_chassis_model "[ VCRT DESIGNER (tube and chassis model) ]:" 0.0 0.0 1.0 1.0
 #pragma parameter CRT_SWING_V "Chassis: Cathode White Swing volts (cut-off to white)" 66.0 20.0 200.0 1.0
 #pragma parameter CRT_CUTOFF_K "Tube: Cut-off volts per G2 volt" 0.150 0.05 0.40 0.005
@@ -104,7 +109,7 @@ layout(std140, set = 0, binding = 0) uniform UBO
 #pragma parameter VCRT_WPY "White point custom y (preset 7 only)" 0.3290 0.20 0.45 0.001
 #pragma parameter EHT_DROP "EHT sag: drop of a full white field, % of V0 (0 = off)" 3.0 0.0 8.0 0.1
 #pragma parameter EHT_TAU "EHT sag: aquadag reservoir time constant, ms" 4.7 1.0 12.0 0.1
-#pragma parameter VCRT_VEILP "          V40 Glass Veil Percent" 0.66 0.0 5.0 0.05
+#pragma parameter VCRT_VEILP "          V40 Glass Veil Percent" 0.98 0.0 5.0 0.05
 #pragma parameter VCRT_MASK_PEAK "          V40 Mask Peak Light" 2.0 1.0 8.0 0.05
 #pragma parameter VCRT_MPXMIN "          V40 Mask Min px Per Triad 0Phys" 0.0 0.0 8.0 0.1
 #pragma parameter VCRT_MRES "          V40 Mask Output Height px 0Auto" 0.0 0.0 4320.0 1.0

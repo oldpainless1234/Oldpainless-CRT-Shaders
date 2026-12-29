@@ -46,7 +46,7 @@ layout(std140, set = 0, binding = 0) uniform UBO {
     float OriginalFPS;
 #endif
 } global;
-#pragma parameter FIELD_HZ "Field rate Hz (0 = core fps if known, else 59.94)" 0.0 0.0 75.0 0.01
+#pragma parameter FIELD_HZ "Refresh rate Hz (0 = core's own if known, else 59.94)" 0.0 0.0 75.0 0.01
 // pkg194 THE STEP OF THE MODEL.  u = 60 / f_step = the length of one shader step in units of the 1/60 s the frame-denominated constants of this chain were written at (u = 1 at 60.00 Hz exactly: the locked
 // values are unchanged there).  f_step = the field rate the content runs at: FIELD_HZ if set by hand, else the rate the core reports (OriginalFPS, RetroArch >= 1.20 / librashader), else 59.94.  The content step is
 // the right clock for every process below, NOT the presentation delta (FrameTimeDelta): a 50 Hz game on a 60 Hz panel is presented in 16.7 / 33.3 ms pairs, a real tube would have shown it every 20 ms.
@@ -59,7 +59,7 @@ float s194_u() {
     return 60.0 / fps;
 }
 #pragma parameter VCRT_GLASS_T "          V40 Glass Faceplate Thickness mm" 13.3 6.0 25.0 0.1
-#pragma parameter VCRT_VEILP "          V40 Glass Veil Percent" 0.66 0.0 5.0 0.05
+#pragma parameter VCRT_VEILP "          V40 Glass Veil Percent" 0.98 0.0 5.0 0.05
 #pragma parameter VCRT_MTYPE "          V40 Mask 0Delta 1Slot 2Grille" 1.0 0.0 2.0 1.0
 #pragma parameter VCRT_SCRH "          V40 Screen Height mm (405 = MS9-29 / MS-2931)" 405.0 200.0 700.0 0.1
 #pragma stage vertex
@@ -94,21 +94,21 @@ const vec2 RING[NR] = vec2[NR](
 
 // M1 electron-rebound kernel (rebound_mc.py, N = 3e6, q = 9.5 mm): radius = flux-weighted mean radius of the bin, share of the rebound light (sum 1).
 #define F_REB ((0.0157))   // T3: F / (1 + F), F = 1.6 % rebound light / primary light, MC range 0.9 .. 2.9 % (see header). One constant, no knob.
-// pkg148: LONG-RANGE SCATTER.  T2 NIDL-class measurement, Spekowius, J Digit Imaging 12(3) 1999, Fig 8 (three colour CRTs + four mono): the centre of a black window in a white field keeps 0.40 - 0.50 % of the white
-//   luminance for windows of 300 - 500 px (100 - 160 mm), colour and mono alike (also Roehrig 1990, 0.35 - 1.36 %).  The glass halo of this file ends at 100 mm, so the model gave 0.03 % there (3 - 10 times too low).
-//   Fit (least squares in log space on the mm-matched curve, rebound fixed at the T3 value): glass 1.15 -> 0.66 %, long tail 0.49 %.  TOTAL scatter unchanged (1.15 + 1.57 = 0.66 + 0.49 + 1.57 = 2.72 %).
-//   Shape of the tail is T4 (funnel / inner-shield returned light, spread over the screen); since pkg183 a smooth monotone falloff (LNG_ block below), before it four rings 110 / 150 / 200 / 260 mm, weights .2 .3 .3 .2.  Must equal F_LONG in vcrt_output.slang.
-#define F_LONG ((0.0049))
+// p35: LONG-RANGE SCATTER = the funnel / inner-shield return, CALCULATED (project audit 2026-12-24).  Two routes, T3: (1) LIGHT into the funnel through the aluminium back-film (50 - 60 nm, opaque; even with the
+//   extinction coefficient halved a round trip is <= 0.01 %); (2) ELECTRONS backscattered from the screen that pass a mask aperture, strike the funnel wall (graphite, eta ~0.07) and return through an aperture: 0.015 % (hand
+//   estimate) to 0.03 % (Monte Carlo, central) of the primary light, flat over the screen, median landing radius ~170 mm.  The earlier 0.49 % tail (pkg148) was a fit to a source this project does not use and is 16 - 33 times
+//   the computed mechanism; it is replaced.  The glass share (VCRT_VEILP) now carries the whole glass Monte Carlo (0.98 % MS9-29 family, ground-truth rho 0.43 from US5760540), see vcrt_output.slang.
+//   Shape: the smooth planar kernel below (flat to LNG_RC, raised-cosine fall to LNG_R; T4 stand-in for 'flat over the screen').  Must equal F_LONG in vcrt_output.slang.
+#define F_LONG ((0.0003))
 // pkg176: the rebound share depends on how much of the backscattered current the mask INTERCEPTS (the MC above: 82 % hit, shadow mask 18 % transparent, T2 US4884004). An aperture grille cuts off only about 25 % of the beam
 //   (T4: Wikipedia 'Trinitron', RCA shadow mask 85 % cut-off vs grille 25 %, [citation needed]; no Sony figure for the A80JYV50X grille is held), so with the grille (VCRT_MTYPE 2) the rebound light scales with the
 //   hit fraction, first order: x 0.25 / 0.82. Kernel shape unchanged (T4: grille-to-screen gap not sourced). F_REB must equal the value in vcrt_output.slang.
-#define F_GRILLE_HIT ((0.25 / 0.82))
+#define F_GRILLE_HIT ((1.0))   // p34: see vcrt_output.slang (grille rebound share = slot-mask share, T3 MC; pkg176 factor 0.25 / 0.82 withdrawn, T4)
 // pkg183 (2026-12-05): LONG-RANGE KERNEL SMOOTHED.  The four delta-width rings (110 / 150 / 200 / 260 mm, .2 .3 .3 .2) left NO light inside 94 mm and then jumped to 5.8e-3 per mm of radius: a planar point-spread function that RISES with
 //   distance at 94 mm, while the glass halo and the rebound light are 1e-4 times lower there.  Under a wide bright line the stray light then rises about 15 - 28 % around 90 - 110 mm below the line (analytic line-source profile of the whole
-//   kernel; 1.156 per 5 mm step at 90 - 95 mm) = the faint one-code island under a full-width line.  A scattered-light point spread function is monotone: Spekowius 1999 (J Digit Imaging 12(3)) calls veiling glare "the shallow, very long tail
-//   of the point spread functions".  Shape (T4 stand-in, same as before: funnel / inner-shield returned light, no measured profile held): planar density K(rho) = 1 up to LNG_RC, then a raised-cosine fall to 0 at LNG_R, normalised to 1:
-//   K = taper(rho) / LNG_N,  LNG_N = pi (RC^2 + RC L + L^2/2 - 2 L^2 / pi^2), L = R - RC.  F_LONG (0.49 %) is untouched.  RC 100 / R 400 mm: mean radius 188 mm (was 180), 4.8 % / 12 % of the flux inside a 100 / 160 mm square (the black-window
-//   data this tail was fitted to: 0.40 - 0.50 % retained at 100 - 160 mm; model 0.467 % / 0.43 %).  On-screen share of the kernel at the screen centre 0.91 (was 0.96) Sony, 0.78 (0.87) Astro; at a corner unchanged (0.25).
+//   kernel; 1.156 per 5 mm step at 90 - 95 mm) = the faint one-code island under a full-width line.  A scattered-light point spread function is monotone.
+//   Shape (T4 stand-in: funnel / inner-shield returned light, flat over the screen, no measured profile held): planar density K(rho) = 1 up to LNG_RC, then a raised-cosine fall to 0 at LNG_R, normalised to 1:
+//   K = taper(rho) / LNG_N,  LNG_N = pi (RC^2 + RC L + L^2/2 - 2 L^2 / pi^2), L = R - RC.  RC 100 / R 400 mm: mean radius 188 mm, 4.8 % / 12 % of the flux inside a 100 / 160 mm square.  On-screen share of the kernel at the screen centre 0.91 (was 0.96) Sony, 0.78 (0.87) Astro; at a corner unchanged (0.25).
 //   Evaluation: a 2-D sum over a corner grid of the box-prefiltered veil copy whose cell is nearest to LNG_CELL mm (tent weights from the hardware bilinear read at the cell corners, trapezoid area weights): the source is continuous in position
 //   (no hop from cell to cell), flux exactly conserved, no ring sampling at all.  Replica against a dense per-texel sum, line sources 0 - 1 texel apart, 4 x 4 box cells: max error 3.6 % of the profile peak, rms 2 %.
 const float LNG_RC = 100.0;

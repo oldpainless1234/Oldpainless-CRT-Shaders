@@ -25,9 +25,9 @@
 //         texel 258          R = the field-rate (Talbot-Plateau) gain f / 59.94 (1 at the 59.94 Hz default), G = duty T_active f, B = f
 // Flat white (NTSC 15 kHz): the drop climbs from 0.75 S at the top (after the blanking recovery) to S at the bottom; the mean over the field is 1.008 s.
 #pragma format R32G32B32A32_SFLOAT
-#pragma parameter CHASSIS_SYNC      "Chassis Sync: 0 Auto, 1 15k, 2 24k, 3 31k (Astro 3 = mod)" 0.0000  0.00 3.00 1.00
+#pragma parameter CHASSIS_SYNC      "Line rate: 0 Auto, 1 15 kHz, 2 24 kHz, 3 31 kHz (Astro 3 = mod)" 0.0000  0.00 3.00 1.00
 #pragma parameter CHASSIS_PROFILE   "Chassis: 0 Nanao MS9-29, 1 Sony KV-32XBR48, 2 Eizo MS-2931" 0.0000  0.00 2.00 1.00
-#pragma parameter FIELD_HZ "Field rate Hz (0 = core fps if known, else 59.94)" 0.0 0.0 75.0 0.01
+#pragma parameter FIELD_HZ "Refresh rate Hz (0 = core's own if known, else 59.94)" 0.0 0.0 75.0 0.01
 #pragma parameter EHT_DROP "EHT sag: drop of a full white field, % of V0 (0 = off)" 3.0 0.0 8.0 0.1
 #pragma parameter EHT_TAU "EHT sag: aquadag reservoir time constant, ms" 4.7 1.0 12.0 0.1
 layout(push_constant) uniform Push { vec4 SourceSize; vec4 OriginalSize; vec4 OutputSize; uint FrameCount; float CHASSIS_SYNC; float CHASSIS_PROFILE; float FIELD_HZ; float EHT_DROP; float EHT_TAU; } params;

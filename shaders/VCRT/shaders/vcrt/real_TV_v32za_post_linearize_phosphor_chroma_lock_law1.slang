@@ -134,11 +134,15 @@
 // brings the real total back under 128 bytes while keeping both of
 // tonight's real, validated additions (gamma_c, SUB_BRT) intact -- no
 // trade-off needed once the genuinely dead declarations were found.
-#pragma parameter CHASSIS_SYNC      "Chassis Sync: 0 Auto, 1 15k, 2 24k, 3 31k (Astro 3 = mod)" 0.0000  0.00 3.00 1.00
+#pragma parameter CHASSIS_SYNC      "Line rate: 0 Auto, 1 15 kHz, 2 24 kHz, 3 31 kHz (Astro 3 = mod)" 0.0000  0.00 3.00 1.00
 #pragma parameter CHASSIS_PROFILE   "Chassis: 0 Nanao MS9-29, 1 Sony KV-32XBR48, 2 Eizo MS-2931" 0.0000  0.00 2.00 1.00
 #pragma parameter CURV_H             "          Curvature HORIZONTAL (glass sag across width)"      0.0000  0.00 0.25 0.001
 #pragma parameter CURV_V             "          Curvature VERTICAL (glass sag across height)"      0.0000  0.00 0.25 0.001
 #pragma parameter CURV_C            "          Curvature CORNER relief (0 = sphere)"      0.2000  0.00 0.60 0.01
+#pragma parameter VCRT_BOARD_MHZ_I "          Manual pixel clock MHz: units digit" 0.0 0.0 16.0 1.0
+#pragma parameter VCRT_BOARD_MHZ_T "          Manual pixel clock MHz: tenths digit" 0.0 0.0 9.0 1.0
+#pragma parameter VCRT_BOARD_MHZ_H "          Manual pixel clock MHz: hundredths digit" 0.0 0.0 9.0 1.0
+#pragma parameter VCRT_BOARD_CLK "          Pixel clock: 0 Off, 1 Auto (game table), 2 Manual" 1.0 0.0 2.0 1.0
 #pragma parameter GEO_HSIZE "Deflection: H Size (VR285) %" 0.0 -10.0 10.0 0.1
 #pragma parameter GEO_VSIZE "Deflection: V Size (VR287) %" 0.0 -10.0 10.0 0.1
 #pragma parameter GEO_HPOS "Deflection: H Position (VR286) % of width" 0.0 -5.0 5.0 0.1
@@ -148,8 +152,8 @@
 #pragma parameter GEO_TRAP "Deflection: Trapezoid (TRAP VR453) % size L-R" 0.0 -6.0 6.0 0.1
 #pragma parameter GEO_PARA "Deflection: Parallelogram (PARA VR552) deg" 0.0 -2.0 2.0 0.05
 #pragma parameter GEO_SPC "Deflection: Side Pincushion (SPC15 VR450) % bow" 0.0 -3.0 3.0 0.1
-#pragma parameter FIELD_HZ "Field rate Hz (0 = core fps if known, else 59.94)" 0.0 0.0 75.0 0.01
-#pragma parameter MAINS_SEL "Mains hum: 0 Auto (follows field rate), 1 50 Hz, 2 60 Hz" 1.0 0.0 2.0 1.0
+#pragma parameter FIELD_HZ "Refresh rate Hz (0 = core's own if known, else 59.94)" 0.0 0.0 75.0 0.01
+#pragma parameter MAINS_SEL "Mains hum: 0 Auto (follows refresh rate), 1 50 Hz, 2 60 Hz" 0.0 0.0 2.0 1.0
 #pragma parameter GEO_TILT "Yoke: Tilt (mechanical) deg" 0.0 -2.0 2.0 0.05
 #pragma parameter TATE              "          Tube turned 90 deg (TATE)" 0.0 0.0 1.0 1.0
 // V40 rev 5: the grain cell is the SAME cell as the mask lattice in deconvergence.slang (identical names, ranges and defaults, shared by RetroArch; UBO because the push block is full)
@@ -189,6 +193,10 @@ layout(push_constant) uniform Push {
     vec4 SignalPassSize;
 } params;
 layout(std140, set = 0, binding = 0) uniform UBO { mat4 MVP; float VCRT_MTYPE; float VCRT_PH; float VCRT_PV; float VCRT_MRES; float VCRT_SCRH; float VCRT_MPXMIN;float VCRT_MPG; float VCRT_MPGY; float VCRT_MRAD; float VCRT_MD; float GEO_HSIZE; float GEO_VSIZE; float GEO_HPOS; float GEO_VPOS; float GEO_HSLIM; float GEO_VLIN; float GEO_TRAP; float GEO_PARA; float GEO_SPC; float GEO_TILT; float MAINS_SEL; float VCRT_ABL; float CHASSIS_CONTRAST_V; float NANAO_SUBCON; float FIELD_HZ;
+    float VCRT_BOARD_MHZ_I;
+    float VCRT_BOARD_MHZ_T;
+    float VCRT_BOARD_MHZ_H;
+    float VCRT_BOARD_CLK;
 #ifdef _HAS_FRAMETIME_UNIFORMS
     float OriginalFPS;
 #endif
@@ -440,9 +448,18 @@ float s250_window(bool ib, float vis, float lines) {
     float ple = ib ? lines * 0.5 : lines;   // lines per field
     return (vis > 0.5 && ple > vis + 0.5 && ple <= 248.5) ? ple / vis : 1.0;
 }
-void s135_deflection(bool tate, out vec2 sz, out vec2 ps) {
-    float hs = min(global.GEO_HSIZE, global.GEO_HSLIM);   // H.S.LIM VR452: travel limit of H.SIZE (sealed maintenance pot)
-    vec2 s_a = vec2(1.0 + 0.01 * hs, 1.0 + 0.01 * global.GEO_VSIZE);   // (along-line, across-line)
+// pkg267: THE RASTER WIDTH IS THE ACTIVE TIME OF THE LINE.  A CRT has no aspect flag: the picture is as wide as the beam spends time drawing pixels (N pixels / pixel clock) out of the video window the
+// monitor's horizontal deflection is set for (T1: horizontal width = H size x active time; the height is the same law in lines).  Width fraction of the face = N / (f_clk x t_video).  f_clk is the BOARD's dot clock
+// (T1: MAME driver sources, e.g. Konami Salamander / Life Force 6.144 MHz, Data East Caveman Ninja 6.0 MHz); the libretro API does not carry it, so it is a per-game setting: one slider (a game preset or the OSD sets it); clock 0 = off (full face, exactly the
+// previous behaviour).  t_video = the video window of the monitor timing chart: Nanao MS9-29 50.0 us (15.58 kHz) / 31.0 us (24.39 kHz) (manual p.7); Eizo MS-2931 49.17 us (15.734 kHz, manual I-5) / 25.92 us
+// 49.17 / 30.69 / 25.92 us at 15.7 / 24.4 / 31.7 kHz (I-5, I-6; p50: all passes use these); Sony KV-32XBR48 52.148 us x L/240 (p58: 52.148 us is the 4:3 picture of a 525-line signal, 704 samples at 13.5 MHz = 640 square pixels at 12.27 MHz, nesdev / ITU-R BT.601; L = 'Overscan: visible lines of 240', default 224 = 48.67 us.  A TV's overscan is one zoom of the raster, so the same fraction cuts both axes and the pixel shape stays the published one (SNES 8:7, Mega Drive H40 32:35, Neo Geo 45:44; T1); the size of the fraction is set-dependent, T2).  Auto sync follows the line count (15 kHz class below 296 lines and from 400 lines up, 24 kHz class between; set CHASSIS_SYNC for anything else).
+// p54: a window narrower than the picture (slow clock, width fraction > 1) CROPS the picture at the edges (T1: the monitor shows only its own window; the H-SIZE pot is the operator's remedy).
+float s267_width(float n_px, float lines, float profile, float sync) {
+    return texelFetch(SignalMetaPass, ivec2(1, 0), 0).r;   // p43: resolved once in the metadata pass (see the beam core)
+}
+void s135_deflection(bool tate, float wfrac, out vec2 sz, out vec2 ps) {
+    float hs = texelFetch(SignalMetaPass, ivec2(3, 0), 0).r;   // p56: the H-SIZE coil position in % (set up for the board, H.S.LIM VR452 travel limit applied) resolved once in the metadata pass
+    vec2 s_a = vec2((1.0 + 0.01 * hs) * wfrac, 1.0 + 0.01 * global.GEO_VSIZE);   // (along-line, across-line)
     vec2 p_a = vec2(0.01 * global.GEO_HPOS, 0.01 * global.GEO_VPOS);
     sz = tate ? s_a.yx : s_a;
     ps = tate ? p_a.yx : p_a;
@@ -528,7 +545,7 @@ void main() {
     float chroma_sag_fraction = s195_eht_D((params.TATE > 0.5) ? vTexCoord.x : vTexCoord.y);
     float chroma_crt_magnification = inversesqrt(1.0 - chroma_sag_fraction);
     vec2 uv = vTexCoord;
-    vec2 s135_sz, s135_ps; s135_deflection(params.TATE > 0.5, s135_sz, s135_ps);   // pkg135 size / position pots (same as ElectronPass)
+    vec2 s135_sz, s135_ps; s135_deflection(params.TATE > 0.5, s267_width((params.TATE > 0.5) ? params.SignalPassSize.y : params.SignalPassSize.x, (params.TATE > 0.5) ? params.SignalPassSize.x : params.SignalPassSize.y, params.CHASSIS_PROFILE, params.CHASSIS_SYNC), s135_sz, s135_ps);   // pkg135 size / position pots (same as ElectronPass)
     float s250_mw = s250_window(s251_m.g < 0.35, s251_m.a, max((params.TATE > 0.5) ? params.SignalPassSize.x : params.SignalPassSize.y, 2.0));
     vec2 uv_beam = vec2(0.5) + ((uv - vec2(0.5)) - s135_ps) / (chroma_crt_magnification * s135_sz);
     vec2 warped_uv = Warp(uv_beam);
@@ -975,8 +992,7 @@ void main() {
     float mm_per_px  = global.VCRT_SCRH / (global.VCRT_MRES > 0.5 ? global.VCRT_MRES : min(s249_face.x, s249_face.y));
     if (global.VCRT_MPXMIN > 0.0) mm_per_px = min(mm_per_px, g_ph / global.VCRT_MPXMIN);
     vec2  mm_w0;   // Change 13 (V40 maskgeo experiment; VCRT_MGEO = 0 default: unchanged)
-    if (1.0 > 0.5) mm_w0 = (params.TATE > 0.5) ? MaskGlass(uv.yx, global.VCRT_MPG, global.VCRT_MPGY, global.VCRT_MRAD).yx : MaskGlass(uv, global.VCRT_MPG, global.VCRT_MPGY, global.VCRT_MRAD);
-    else                           mm_w0 = mix(uv, Warp(uv), 1.0);
+    mm_w0 = (params.TATE > 0.5) ? MaskGlass(uv.yx, global.VCRT_MPG, global.VCRT_MPGY, global.VCRT_MRAD).yx : MaskGlass(uv, global.VCRT_MPG, global.VCRT_MPGY, global.VCRT_MRAD);
     vec2  mm_pos     = mm_w0 * s249_face * mm_per_px;
     if (params.TATE > 0.5) mm_pos = mm_pos.yx;   // tube turned 90 degrees: lattice axes swapped
     vec3  dot_z;
@@ -1073,7 +1089,7 @@ void main() {
     {
         float s195_D  = s195_eht_D((params.TATE > 0.5) ? vTexCoord.x : vTexCoord.y);
         float s195_Dm = texelFetch(EhtSagPass, ivec2(257, 0), 0).r;
-        float s195_lam = texelFetch(EhtSagPass, ivec2(258, 0), 0).r * pow((1.0 - s195_D) / (1.0 - s195_Dm), 1.56) * inversesqrt(1.0 - s195_Dm) / ((params.TATE > 0.5) ? s135_sz.y : s135_sz.x);   // pkg197: the H size pot dilutes the light of a line over a longer scan (area 1 / size_along); the cross-line size is in the beam core's pitch. 1.0 at the default pots   // pkg196: the vertical 1/m of the area dilution is now in the beam core (fixed spot, unit-energy lines over the larger pitch): efficiency 1.06 + horizontal 0.5 here, and the reference level of the vertical part restored at the mean sag
+        float s195_lam = texelFetch(EhtSagPass, ivec2(258, 0), 0).r * pow((1.0 - s195_D) / (1.0 - s195_Dm), 1.56) * inversesqrt(1.0 - s195_Dm) / (((params.TATE > 0.5) ? s135_sz.y : s135_sz.x) / s267_width(0.0, 0.0, 0.0, 0.0));   // pkg197: the H size pot dilutes the light of a line over a longer scan (area 1 / size_along).  p43: the pot only - the board clock narrows the picture without slowing the sweep (the beam still crosses the face in the same video window), so the light per area does not change with it: size / width fraction; the cross-line size is in the beam core's pitch. 1.0 at the default pots   // pkg196: the vertical 1/m of the area dilution is now in the beam core (fixed spot, unit-energy lines over the larger pitch): efficiency 1.06 + horizontal 0.5 here, and the reference level of the vertical part restored at the mean sag
         gamma_output *= pow(s195_lam, 0.916667); v40_enc *= s195_lam;   // light gain lam: D = enc^0.916667 as in the toe / shoulder block above
     }
     float real_brightness_for_mask = clamp(pow(max(max(v40_enc.r, v40_enc.g), v40_enc.b), 1.0), 0.0, 1.0);

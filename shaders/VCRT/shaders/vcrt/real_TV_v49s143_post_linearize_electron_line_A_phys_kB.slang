@@ -8,7 +8,7 @@
 // pkg95 CHANGE CONTROL (BENCH): new switch LAW1 (default 0 = pkg94 exactly). LAW1 1 bypasses the progressive-path TT_T tone trim and sets SC_A to 1.0 (no scanline pre-distortion: the downstream path is linear) (an 18-knot repair table keyed on spot_I, calibrated against the old double-law chain). Interlaced TI trim unchanged (not yet reworked).
 // pkg86 CHANGE CONTROL: new switch SPOT_SHAPE (default 0 = the glass-calibrated pow(I/anchor, SPOT_EXP) law, bit-identical to pkg83). 1 = spot growth SHAPE from the only real colour shadow-mask measurement in the project (NIDL ADA415161 T.II.23-1, ViewSonic P815 vertical 50 % width): flat to ~75 % of the measured current range, then a bloom. Shape only; amplitude stays anchored to the chassis SIGMA_FLOOR. Applies to the spot_g law in this pass; at and below SPOT_I_ANCHOR the spot is held FLAT (g = 1, crossover/aberration-limited; P815 shows no growth between 25 and 50 pct of its range, and below that nothing is measured) instead of shrinking as I^0.16.
 // pkg82 CHANGE CONTROL: phosphor-saturation scale SAT_J_SCALE is now chassis-keyed (CHASSIS_PROFILE > 1.5, Eizo MS-2931: 0.40; every other chassis: 1.06 = unchanged, Astro/Aero/Sony bit-identical to pkg81, verified). 0.40 gives the Eizo presets the same neutral-grey G/B compression as the glass-calibrated Astro (~2 %, measured sat-on/sat-off). Preset values for the two Blast presets re-tuned (see CHANGELOG_s143_pkg82.txt).
-// s143 pkg68 COMMENT-ONLY change (no code change): the spot-law sourcing text is reworded. SPOT_EXP 0.16 / SPOT_I_ANCHOR 0.27 are glass-calibrated values; the medical-monochrome data (NIDL ADA353671) formerly cited for them is withdrawn and NOT used. Older version-history lines below that cite it are kept as history only.
+// s143 pkg68 COMMENT-ONLY change (no code change): the spot-law sourcing text is reworded. SPOT_EXP 0.16 / SPOT_I_ANCHOR 0.27 are glass-calibrated values; no monochrome or medical data is used for them. Older version-history lines below are history only; any monochrome / medical source named in them is withdrawn.
 // CCN rev 15d (V40 optimisation, no behaviour change): horizontal erf edge table h_edge[6] replaced by a running edge (h_prev/h_next, same erf arguments, same evaluation, same order of weights). Bit-identical renders (7 cases). Unfolded ACO 813 instr/47 VGPR/5 waves -> 835/27/9.
 // s143 LABEL-ONLY change (no code change): OSD labels renamed to the MS9-29 manual / M51387P names (input gain VR280-282, bias VR201-203, contrast VR283, brightness VR284, screen G2 on the FBT, IC sub-bright pins). Parameter IDs, ranges, defaults unchanged; presets unaffected.
 // ===== s117 ELECTRON LINE PASS A: per-SOURCE-LINE stage of the Electron split. Derived mechanically from s116 (make_s117.py); all physics is s116's. =====
@@ -41,7 +41,7 @@
     NOT RESOLVED: the saturation magnitude itself is unsourced (patents: green up to ~20% only under heavy loading; project note: linear at average arcade density) -- 1.06 is the validated v312.26-era effect, not a measurement.
   - VERSION CONTROL: v39 ELECTRON -- (1) MEASURED TONE TRIM keeps flat-field final light equal to v35 at every brightness while the scanline linearisation
     makes on-screen scanline depth physical (calibrated at 18 greys <= 0.14 pct, fresh unseen greys <= 1.0 pct; full-chain ramp +0.06..+1.4 pct vs v35, black exact, NaN 0;
-    interlaced 0.52691 and TATE 0.56429 identical to v35); (2) SPOT_EXP 0.375 -> 0.16 from measured spot-vs-current data (NIDL ADA353671), anchor re-derived and a
+    interlaced 0.52691 and TATE 0.56429 identical to v35); (2) SPOT_EXP 0.375 -> 0.16 (history: the monochrome / medical report cited for this step is WITHDRAWN and not used; the value is glass-calibrated), anchor re-derived and a
     spec-consistent alternative supplied; (3) SPOT_REF_ROWS and SPOT_G_MIN sensitivities measured. Open: pure primaries -2.5..-3.9 pct vs v35 (less total load than the greys the trim was calibrated on).
   - VERSION CONTROL: v312.127/128/129/130 ELECTRON — real, confirmed
     documentation gap, same pattern as CathodePass's own v312.21/22/23
@@ -546,7 +546,7 @@
     is an empirical fit, NOT a residual after dynamic focus. The MS9-29SU schematic (PDF p.57) shows no
     dynamic-focus circuit (inference), so this is UNCORRECTED growth; the faceplate-derived obliquity
     (e = 1.22 H-edge / 1.10 V-edge / 1.35 corner at an ASSUMED D = 290.8 mm) agrees within ~10 %.
-    Dynamic focus alone would still leave ~1.5x corner spot (J Digit Imaging BF03168105). Absolute edge
+    Dynamic focus alone would still leave some corner growth (magnitude not sourced here, T4). Absolute edge
     growth already scales with the current-dependent core sigma (Compton 1992: defocus ~ beam diameter).
     MS9-29 at 90deg: ~15% overall spot growth at corner (estimate).
     H-deflection field (pincushion): sigma_x grows ~25%, sigma_y shrinks ~8%.
@@ -867,7 +867,7 @@
 #pragma parameter VCRT_WPX "White point custom x (preset 7 only)" 0.3127 0.20 0.45 0.001
 #pragma parameter VCRT_WPY "White point custom y (preset 7 only)" 0.3290 0.20 0.45 0.001
 #pragma parameter VCRT_SCRH "          V40 Screen Height mm (405 = MS9-29 / MS-2931)" 405.0 200.0 700.0 0.1
-#pragma parameter FIELD_HZ "Field rate Hz (0 = core fps if known, else 59.94)" 0.0 0.0 75.0 0.01
+#pragma parameter FIELD_HZ "Refresh rate Hz (0 = core's own if known, else 59.94)" 0.0 0.0 75.0 0.01
 // v47: DRIVE_MIX ("Power: HV Rail Sag") REMOVED from the OSD. Audit (2026-10-07): it was never HV sag; its only live use was weighting
 // the slow +/-8% (vertical) / +/-6% (horizontal) yoke-inertia spot-size wobble. The real HV sag is HV_DROP_FULL_WHITE (0.03, load-driven, below).
 // Hard-coded at the preset value (0.03 * 0.045) so output is unchanged; effect is ~+/-0.01% on spot size.
@@ -895,7 +895,7 @@ const float INERTIA_WOBBLE_WEIGHT = 0.03 * 0.045;
 // Larger values = softer focus (lower effective bandwidth / defocused lens).
 // Range 0.02-1.50: 0.02 = razor sharp (beyond physics), 1.50 = very soft.
 #pragma parameter HORIZ_SHARP       "Beam: Horizontal Focus" 0.26  0.02 1.50 0.01
-#pragma parameter CHASSIS_SYNC      "Chassis Sync: 0 Auto, 1 15k, 2 24k, 3 31k (Astro 3 = mod)" 0.0000  0.00 3.00 1.00
+#pragma parameter CHASSIS_SYNC      "Line rate: 0 Auto, 1 15 kHz, 2 24 kHz, 3 31 kHz (Astro 3 = mod)" 0.0000  0.00 3.00 1.00
 #pragma parameter CHASSIS_PROFILE   "Chassis: 0 Nanao MS9-29, 1 Sony KV-32XBR48, 2 Eizo MS-2931" 0.0000  0.00 2.00 1.00
 // Manual only -- confirmed no reliable auto-detection exists (RetroArch's own
 // dimension reporting is inconsistent across cores/rotation modes; a core's own
@@ -985,7 +985,7 @@ layout(std140, set = 0, binding = 0) uniform UBO {
 
 // pkg104 COST: the squared spot growth g^2 = vcrt_spot_law^2 (LAW1 branch; identical math, no square roots; the passes use h_sf^2 g^2 only).
 float vcrt_spot_g2(float I, float anchor, float ex) {
-    float x  = I * (1.0 > 0.5 ? (0.60 / 1.1) : (1.0 / 1.1));   // KNEE-2 (pkg112): P815 bloom knee referenced to 0.90 of nominal-white current (T4, fitted to pkg94 white-field valley/depth; bounded by 0.686 = control max and 0.95 = cascade current cap 1.05)
+    float x  = I * (0.60 / 1.1);   // KNEE-2 (pkg112): P815 bloom knee referenced to 0.90 of nominal-white current (T4, fitted to pkg94 white-field valley/depth; bounded by 0.686 = control max and 0.95 = cascade current cap 1.05)
     float x4 = x * x; x4 *= x4; float x8 = x4 * x4;
     float L  = log2(max(I, 0.0001) * (1.0 / anchor));
     // COST (pkg104): one exp2 per lane (exponent selected), same value as the two-branch form
@@ -997,9 +997,9 @@ float vcrt_spot_g2(float I, float anchor, float ex) {
 }
 float vcrt_spot_law(float I, float anchor, float ex) {
     // OPTION (agent VOLTAGE 2026-11-18, NOT in the default patch; user decision, see REPORT_voltage.md section 7): above the anchor current the spot grows with the sourced space-charge exponent.
-    // T2: spot size ~ I^0.38 (H) / I^0.47 (V) for a colour-tube class gun (DTIC ADA415147, as cited by the project's tube-data findings; not re-read by this agent). 0.47 (vertical exponent, sigma_y) is the sourced value; USER DECISION 2026-11-19 (white level + cloud tones over bright-scene scanline depth, "too dim is not an option").
+    // Spot growth with beam current: no colour-tube measurement of an exponent above the anchor exists in the project (the 0.38 / 0.47 once cited here came from a monochrome medical report: WITHDRAWN). The law below is the colour shadow-mask shape of the next comment lines. USER DECISION 2026-11-19 (white level + cloud tones over bright-scene scanline depth, "too dim is not an option").
     // Below the anchor the glass-calibrated 0.08 (ex) is kept, so the dark-level line depth is unchanged.
-    // SPOT-1 (LAW1): ONE smooth (C-infinity) colour-tube law replaces the piecewise 0.08 / 0.47 switch (which was C0 at the anchor and took its 0.47 from a MONOCHROME tube, T3).
+    // SPOT-1 (LAW1): ONE smooth (C-infinity) colour-tube law replaces the earlier piecewise 0.08 / 0.47 switch (C0 at the anchor; its 0.47 had no colour-tube source and is withdrawn).
     //   G(I) = (I/a)^0.08 * sqrt((1 + (I/Ik)^8) / (1 + (a/Ik)^8)),  a = anchor 0.27, Ik = 1.1,   spot sigma = sigma_focus * G   (focus term x space-charge term in quadrature, like the rest of this pass)
     //   Low current: the glass-calibrated focus exponent 0.08 (unchanged, so the dark-level line depth is unchanged). High current: space-charge bloom, flat to ~0.75 then rising.
     //   DATA (T2): NIDL ADA415161 Table II.23-1, ViewSonic P815 colour SHADOW-MASK tube, vertical 50 % width at 25/50/75/100 % contrast = 6.9/7.1/7.5/12.9 mil (G 1.00/1.03/1.09/1.87);
@@ -1014,8 +1014,8 @@ float vcrt_spot_law(float I, float anchor, float ex) {
     //   (b) Aperture-grille Trinitron (CHASSIS_PROFILE 1, KV-32XBR48): LADDER2 2026-11-20 WITHDRAWS the SPOT2 grille exemption (no vertical bloom, from NIDL ADA415161 Table II.23-1, Sony F520 monitor tube, vertical 50 % width 10.3/9.8/10.1/11.1 mil at 100/75/50/25 % contrast, T2 analog of a different 21-inch tube).
     //   Measured on this chain: with the exemption the W255 raster keeps line depth 0.16 whose peaks are 1.30 x the line mean (drive 0.85 render, unclipped, measured); the panel clips them at code 255 (70 % of the centre pixels), so the flat-white mean reads 0.916 at drive 1.0 (0.951 with the stale 1.035 drive), under the 0.95 pass band.
     //   That contradicts the user's decision of 2026-11-19 04:30 ("too dim is not an option": sourced spot growth above the anchor, bright-scene depth loss accepted). The T3 tube-class term of (a) therefore applies to every LAW1 chassis, Sony included (SIGMA_FLOOR 1.03: rr^2 = 1.039). Horizontal growth (the existing 1 + 0.20 load term) is untouched.
-    if (1.0 > 0.5) {
-        float x  = I * (1.0 > 0.5 ? (0.60 / 1.1) : (1.0 / 1.1));   // KNEE-2 (pkg112): P815 bloom knee referenced to 0.90 of nominal-white current (T4, fitted to pkg94 white-field valley/depth; bounded by 0.686 = control max and 0.95 = cascade current cap 1.05)
+    {
+        float x  = I * (0.60 / 1.1);   // KNEE-2 (pkg112): P815 bloom knee referenced to 0.90 of nominal-white current (T4, fitted to pkg94 white-field valley/depth; bounded by 0.686 = control max and 0.95 = cascade current cap 1.05)
         float x2 = x * x, x4 = x2 * x2;
         float rr = 1.05 / max(params.SIGMA_FLOOR, 0.001);
         // At and below the anchor current the SPOT-1 term (rr = 1, bloom <= 1.3e-5 of sigma^2) is kept bit-for-bit, so every level up to the anchor (W64..W128) renders identically to SPOT-1; the tube-class terms act above it
@@ -1029,7 +1029,7 @@ float vcrt_spot_law(float I, float anchor, float ex) {
             float xa = ex / (0.375 - ex);
             return sqrt((1.0 + xa * pow(max(I, 0.0001) / anchor, 0.75)) / (1.0 + xa)) * sqrt(1.0 + x4 * x4);
         }
-        return pow(max(I, 0.0001) / anchor, ex) * sqrt(1.0 + bloom);   // denominator (1 + (a/Ik)^8) = 1.000013, dropped
+        return pow(max(I, 0.0001) / anchor, 0.08) * sqrt(1.0 + bloom);   // p33: ABOVE the anchor the sourced exponent 0.08 (T2 NIDL ADA415161 P815, slope 0.075-0.08); BELOW it the glass-calibrated VALLEY-1 with ex (SPOT_EXP 0.16) as p30   // denominator (1 + (a/Ik)^8) = 1.000013, dropped
     }
     return pow(max(I, 0.0001) / anchor, ex);
 }
@@ -1081,7 +1081,7 @@ vec3 erf3(vec3 x) { return vec3(erf_approx(x.x), erf_approx(x.y), erf_approx(x.z
 // pass is a light-domain (energy-conserving) convolution and carries the amplifier in quadrature for the spatial profile; what it cannot carry is the Jensen loss of the convex gun law on a blurred edge:
 //   energy change across one edge between neighbours with voltages va, vb (light = v^2.5):  dE = - 1/2 g''(vm) d^2 sigma / sqrt(pi),  g'' = p(p-1) v^(p-2), vm = (va+vb)/2, d = vb - va
 // (second order in d, checked against the exact edge integral: within 3.3 % for black/white, p = 2.5). The loss is booked on the two pixels in proportion to their light. A flat field has d = 0: unchanged.
-const float AMP_BW_EFF = 8.0;   // T4 (glass-fitted, pkg108): effective video bandwidth of the voltage-domain edge term, MHz = the bandwidth at which the net light of 1..8 px lines matches the glass-approved 94 (Astro 7.0, Sony 7.0, Blast 8.4, Aero 10.5 fitted per tube, 8.0 common). Never above the tube's own T1 bandwidth (s126_bw_mhz). One constant, no knob.
+const float AMP_BW_EFF = 8.0;   // p68 tiers. Sony: NOT binding (cap = its own T1 bandwidth 7 MHz, Philips TDA6101Q large-signal BL typ 7 MHz, datasheet; the sourced value alone gives 1-px line light x0.87, the glass-approved level). MS9-29 / MS-2931: T4, glass-fitted (pkg108) to the earlier approved chain: 8 MHz is HALF the manual minimum (MS9-29 more than 16 MHz -3 dB); at the manual bandwidth the isolated 1-px line keeps x0.94 (256 px wide, Astro) instead of x0.874; real content moves <= 2 %. No sourced mechanism found for the extra loss; kept at the approved look. Effective bandwidth of the voltage-domain edge term, MHz. One constant, no knob.
 vec3 vcrt_amp_edge_dE(vec3 ca, vec3 cb, float sg)
 {
     const float P = 2.5;
@@ -1091,6 +1091,8 @@ vec3 vcrt_amp_edge_dE(vec3 ca, vec3 cb, float sg)
 }
 
 layout(set = 0, binding = 6) uniform sampler2D SignalMetaPass;  // interlace detection via .a channel
+float vcrt_wi() { return 1.0 / texelFetch(SignalMetaPass, ivec2(1, 0), 0).r; }   // p43: 1 / raster width fraction (the metadata pass, texel (1,0); 1 = Off).  N / width = the pixel slots the whole face would hold at this board clock (f_clk x t_video): every source-pixel length that is a fixed length on the glass (focus spot, amplifier blur) is N_eff-scaled
+float vcrt_wsp() { return vcrt_wi() * texelFetch(SignalMetaPass, ivec2(2, 0), 0).r; }   // p47: the FOCUS spot is a fixed length on the glass: its size in source pixels also divides by the H-SIZE pot's deflection gain (metadata texel (2,0)); the amplifier blur does not (the pot changes the sweep speed and the pixel pitch together)
 
 // (pkg201: the unused closed-form Warp() that stood here is removed; the line passes never called it. The chain geometry is Warp() of the beam core / chroma / output passes.)
 
@@ -1562,7 +1564,7 @@ void main() {
     // (reference 0.9). Growth no longer rides on the focus term: sigma_y = 1.15 * (sigma_floor * min(spot_g,1) + bloom * max(spot_g - 1, 0)). Presets set BLOOM_K = SIGMA_FLOOR/0.9, which reproduces the
     // previous sigma_floor * spot_g exactly; change BLOOM_K alone to move the bloom without touching focus.
     float bloom_live       = params.BLOOM_K * (0.9 / 1000.0) * (params.TATE > 0.5 ? EGS.x : EGS.y);
-    if (1.0 > 0.5) bloom_live = params.BLOOM_K * sigma_floor_live;   // SPOT-1: the growth is RELATIVE to the focus spot (spot = sigma_focus * G), one law for every tube; BLOOM_K = 1 in every LAW1 preset => sigma = sigma_floor * G   // same reference buffer as sigma_floor_live
+    bloom_live = params.BLOOM_K * sigma_floor_live;   // SPOT-1: the growth is RELATIVE to the focus spot (spot = sigma_focus * G), one law for every tube; BLOOM_K = 1 in every LAW1 preset => sigma = sigma_floor * G   // same reference buffer as sigma_floor_live
 
     float sync_focus_compression = mix(1.00, 0.58, continuous_sync_profile) / sqrt(b_plus_stiffness);
     // FIX (v312.05): sigma_y now derived from real electron optics.
@@ -1688,7 +1690,7 @@ void main() {
     //    changes on-screen scanline depth at grey 0.10 by 72 / 69 / 63 % and final light by <= 3%; it only acts below ~22% grey. SPOT_REF_ROWS 960 -> 1035
     //    (top of the range the SourceSize readout allows, 887..1035) changes final light by <= 0.3% and depth by 0.0 points.
     const float SPOT_I_ANCHOR = 0.27;
-    float SPOT_EXP = (1.0 > 0.5) ? 0.1600 : 0.1600;   // pkg96 LAW1: 0.08 = glass-referenced (flattens line depth vs level to pkg94's: depth 64/128/192/224 0.66/0.51/0.43/0.39 vs pkg94 0.55/0.54/0.35/0.42; 0.16 gave 0.80/0.54/0.37/0.30). Sourced colour-CRT value is 0.38 (H) / 0.47 (V) (DTIC ADA415147): this is a deliberate departure toward the approved look, UNSOURCED.
+    float SPOT_EXP = 0.1600;   // GLASS-CALIBRATED (the approved look), UNSOURCED, and NOT the colour-tube value: the only colour shadow-mask measurement in the project (NIDL ADA415161 P815, flat-region slope 0.075-0.08, T2) is 0.08, which the horizontal law (H_EXP) and the Blast tube use.  Open audit item (t13/t14 addendum 5); changing it needs the floor/knee/tone refit and the user's glass decision.  A monochrome medical report once cited here is WITHDRAWN and not used.
     const float SPOT_G_MIN    = 0.40;
     const float SPOT_G_MAX    = 1.80;
     float spot_I = clamp(total_load / (3.0 * 1.1491), 0.0, 1.5);    // 1.0 = full-white beam current (1.1491 = measured full-white mean of the linear drive)
@@ -1706,51 +1708,7 @@ void main() {
     vec3 linear_right = max(pow(texture(SignalPass, warped_uv + pic_texel_step_x).rgb, vec3(global.SIGNAL_GAMMA)), vec3(0.0));
     vec3 local_voltage_acceleration = abs(linear_right - linear_left);
 
-    // dynamic_horiz_floor: minimum horizontal sigma to prevent sub-pixel collapse.
-    // FIXED (v312.62): SourceSize.y was always 1080 (BeamGridPass half-res input),
-    // making clamp(1080/480,0,1)=1.0 permanent → floor locked at 0.14 regardless
-    // of actual output resolution or HORIZ_SHARP value.
-    // Fix: use SignalPassSize.y (game content height = 224) relative to output.
-    // dynamic_horiz_floor: minimum horizontal sigma to prevent sub-pixel collapse.
-    // FIXED (v312.63): old formula used SourceSize.y/480 which was always 1.0
-    // at ElectronPass (SourceSize.y=1080), locking floor at 0.14 permanently.
-    // Fix: 0.5 game-pixel floor derived from SignalPassSize (always available).
-    // SignalPassSize.x = game content width (320). SourceSize.x = source width (1920).
-    // pps_h = SourceSize.x / SignalPassSize.x = output pixels per game pixel.
-    // Floor = 0.5 / pps_h = half a game pixel in scanline/game-pixel units.
-    // FIX (v312.127): real, properly-derived physics, replacing a
-    // generic, mislabeled placeholder. Found on direct request after
-    // confirming the old formula (0.5 * SignalPassSize.x/SourceSize.x)
-    // shares no actual numbers with the real physics chain its own
-    // comment claimed (3.2MHz driver bandwidth -- AUDITED later: the "RCA patent US4591912" cited here
-    // does not resolve to a real, identifiable patent; the 3.2MHz figure is an unverified estimate, kept
-    // as such, not a sourced fact; 15kHz/64.18us MS9-29 timing) -- it produces a fixed 0.5 whenever
-    // SignalPassSize==SourceSize, regardless of any real bandwidth or
-    // timing data, and never varies with the real game's own resolution.
-    // Properly re-derived: standard rise-time/bandwidth relationship
-    // (t_rise = 0.35/bandwidth) applied to the real 3.2MHz limit gives
-    // t_rise = 109.4ns. Standard NTSC-style active-video proportion
-    // (~82% of total H-period) applied to the real, documented 64.18us
-    // H-period at 15kHz gives active_video_time = 52.76us. Confirmed,
-    // directly: this exact chain reproduces the original comment's own
-    // claimed 0.665 native-pixel value at a 320-pixel-wide source
-    // (109.4ns / (52760ns/320) = 0.663) -- the physics was right, only
-    // the live code never actually implemented it. Now properly, directly
-    // dependent on the real game's own pixel count (SignalPassSize.x) --
-    // a narrower-resolution game has more real time per pixel, so the
-    // same fixed electrical bandwidth blurs fewer native pixels, and
-    // vice versa -- and on the real, live multi-sync scan rate
-    // (chassis_freq, already computed above, real sourced 15.72/24.0/
-    // 31.55kHz ratios): H-period shrinks as scan rate rises, so
-    // active_video_time is divided by chassis_freq to match.
-    // FIX (full-sweep audit, this pass): the previous 109.4ns was derived from a fabricated "3.2MHz"
-    // bandwidth citation (RCA patent US4591912, already confirmed elsewhere in this file as not resolving
-    // to any real patent). Replaced with the real, directly-applicable spec for this exact tube: the
-    // MS9-29 service manual itself states "2-2-2 Bandwidth / Video Bandwidth: More than 16MHz (at -3dB)"
-    // (confirmed, viewed directly, page 7) -- not a generic or unrelated figure, the manufacturer's own
-    // spec for this hardware's actual video bandwidth. Standard rise-time/bandwidth relationship
-    // (t_rise ~= 0.35/BW) gives 21.875ns, a real, ~5x reduction from the previous estimate.
-    const float REAL_TRISE_NS_ASTRO = 21.875;  // 0.35/16 MHz (MS9-29)
+    // p68: the rise-time floor on the horizontal sigma (dynamic_horiz_floor) was removed: it had no path to the output (bench, pixel-identical) and its job is done by the s126 amplifier blur below, in quadrature, per chassis bandwidth and board clock.
     // s130: ACTIVE VIDEO TIME now SOURCED (was 52760/chassis_freq = an 82% duty rule of thumb).
     // MS9-29 service manual (timing chart): 15.58 kHz H=64.18us, video 50.0us; 24.39 kHz H=41us, video 31us.
     // 31 kHz is NOT in the MS9-29 manual: EXTRAPOLATED at the 24k duty (75.6%) of the 31.55 kHz period = 23.96us (labelled).
@@ -1760,9 +1718,9 @@ void main() {
     // CXA2025AS luma bandwidth is not sourced (LABELLED). Rise time t_r = 0.35/BW = 50 ns.
     float s130_sony = (global.CHASSIS_PROFILE > 0.5 && global.CHASSIS_PROFILE < 1.5) ? 1.0 : 0.0;
     float s130_astro_ns = mix(50000.0, mix(31000.0, 23960.0, step_24_to_31), step_15_to_24);
-    float real_active_video_ns = mix(s130_astro_ns, 52660.0 / max(chassis_freq, 0.0001), s130_sony);
-    float real_trise_numerator = mix(REAL_TRISE_NS_ASTRO, 50.0, s130_sony) * params.SignalPassSize.x;
-    float dynamic_horiz_floor = (real_trise_numerator / real_active_video_ns) * sync_focus_compression;
+    // p50 (T1 EIZO MS-2931 service manual p.I-5 / I-6): Blast's own video windows 49.17 / 30.69 / 25.92 us at 15.734 / 24.39 / 31.67 kHz, the same values the width pass uses (one source).  MS9-29 and Sony unchanged.
+    if (global.CHASSIS_PROFILE > 1.5) s130_astro_ns = mix(49170.0, mix(30690.0, 25920.0, step_24_to_31), step_15_to_24);
+    float real_active_video_ns = mix(s130_astro_ns, 47660.0 / max(chassis_freq, 0.0001), s130_sony);
 
     // v312.111 ELECTRON — REVERTED (see full reasoning at the sigma_y
     // revert site above): this bandwidth floor's own individual harness
@@ -1789,7 +1747,6 @@ void main() {
     // magnitude is unconfirmed -- direction is real and sourced, magnitude
     // is a flagged placeholder pending better data.
     vec3 base_sigma_x = (vec3(params.HORIZ_SHARP) * (vec3(1.0) + (total_load) * 0.20) + (local_voltage_acceleration * 0.16)) * sync_focus_compression;  // flyback_winding_feedback removed, see note above
-    base_sigma_x = max(base_sigma_x, vec3(dynamic_horiz_floor));
     // v312.78: horizontal_inertia_damping -- the horizontal deflection
     // yoke's own electrical response lag under beam-current loading.
     // Genuinely different mechanism from anything else here (this models
@@ -2012,27 +1969,16 @@ void main() {
     // observed "scanlines collapse under the mask at high brightness"
     // symptom. Fixed properly: sigma_perp now uses only the isotropic
     // bloom term, not the two directional ones.
-    // AUDITED (full-sweep pass): confirmed by direct measurement -- dynamic_horiz_floor completely
-    // dominates this entire expression at every brightness level tested (flat, exactly 0.6635 across
-    // raw_in=0.0 to 1.0), for both Astro and Blast chassis profiles. The HORIZ_SHARP-based space-charge
-    // bloom term below (the entire v312.120-123 history: the 0.08->0.20 calibration change, and its own
-    // "needs further at-the-glass verification" flag) never actually reaches the screen -- it is always
-    // smaller than dynamic_horiz_floor and is unconditionally overridden by the max() below. In practice,
-    // this mechanism's entire behavior is governed solely by dynamic_horiz_floor, which itself rests on
-    // the ~3.2MHz bandwidth estimate already flagged elsewhere in this file as citing a fake patent
-    // (US4591912) -- not a minor caveat on a backup term, but the actual, sole, active driver here. Left
-    // functionally unchanged (no visual regression to fix, and this dead-code finding alone does not
-    // indicate which value, if either, is physically correct) -- flagged for Kevin's awareness and future
-    // decision, not silently fixed.
-    vec3 sigma_perp = (vec3(params.HORIZ_SHARP) * (vec3(1.0) + (total_load) * 0.20)) * ((tate_active ? params.SignalPassSize.y : params.SignalPassSize.x) * 0.003125);   // s127c: fixed-mm spot, no scan-rate compression  // flyback_winding_feedback removed, see note above
+    // p68: the earlier audit note about the removed rise-time floor is gone with it; sigma_perp below is the focus spot plus the s126 amplifier blur.
+    vec3 sigma_perp = (vec3(params.HORIZ_SHARP) * (vec3(1.0) + (total_load) * 0.20)) * ((tate_active ? params.SignalPassSize.y : params.SignalPassSize.x) * vcrt_wsp() * 0.003125);   // s127c: fixed-mm spot, no scan-rate compression  // flyback_winding_feedback removed, see note above
     // s126: video-amplifier blur in quadrature with the focus spot (see make_s126.py).  sigma_t[ns] = 0.1325/BW[GHz]; source pixels = sigma_t * N_along / t_active
     float s126_bw_mhz   = (s130_sony > 0.5) ? 7.0 : ((global.CHASSIS_PROFILE > 1.5) ? 28.4 : 16.0);                 // s131: MS-2931 (Blast) 28.4 MHz typ -3 dB (EIZO MS-2931 service manual; was 18 = MS-2932 minimum spec); MS9-29 >16 MHz
     float s126_sig_t_ns = 132.5 / s126_bw_mhz;
-    float s126_n_along  = tate_active ? params.SignalPassSize.y : params.SignalPassSize.x;
+    float s126_n_along  = (tate_active ? params.SignalPassSize.y : params.SignalPassSize.x) * vcrt_wi();   // p43: board clock - amplifier blur in source px = sigma_t x f_clk
     float s126_num      = s126_sig_t_ns * s126_n_along;
     float s126_amp_px   = 1.000000 * s126_num / real_active_video_ns;                       // source pixels along the line
     sigma_perp = sqrt(sigma_perp * sigma_perp + vec3(s126_amp_px * s126_amp_px));
-    if (1.0 > 0.5 && !tate_active) {   // pkg96: remove the variance of the bilinear grid reconstruction (Delta^2/6, Delta = source px per beam-grid column) from the spot
+    if (!tate_active) {   // pkg96: remove the variance of the bilinear grid reconstruction (Delta^2/6, Delta = source px per beam-grid column) from the spot
         float p96_delta = params.SignalPassSize.x * params.OutputSize.z;
         sigma_perp = sqrt(max(sigma_perp * sigma_perp - vec3(p96_delta * p96_delta * (1.0 / 6.0)), vec3(0.0)));
     }
@@ -2495,7 +2441,7 @@ void main() {
     // flat-field light at today's calibrated ANCHOR depth identical, so only the structure changes, not the tone.
     // SCANLINE_LINEARISE: 1.0 = physical (modulation linear in light), 0.0 = previous behaviour (compressed modulation).
     const float SCANLINE_LINEARISE = 1.0;
-    float SC_A = (1.0 > 0.5) ? 1.0 : 0.50;   // pkg95 LAW1: the downstream path is linear in beam light (exit exponent 1), so no scanline pre-distortion;   // MEASURED effective exponent of the downstream path (Deconvergence-only flat transfer: log-log slopes 0.45-0.55, mean 0.484; best fit of the depth ratios 0.50); the analytic double-encode value would be 1/2.4
+    float SC_A = (1.0);   // pkg95 LAW1: the downstream path is linear in beam light (exit exponent 1), so no scanline pre-distortion;   // MEASURED effective exponent of the downstream path (Deconvergence-only flat transfer: log-log slopes 0.45-0.55, mean 0.484; best fit of the depth ratios 0.50); the analytic double-encode value would be 1/2.4
     vec3 scanline_lin_gain = vec3(1.0);   // v49s109: per gun (each gun linearises its own geometric modulation)
     if (!is_interlaced && SCANLINE_LINEARISE > 0.0) {
         float sc_p      = tate_active ? pixels_per_scanline_h : pixels_per_scanline_v;   // v40: output px per scan line, whichever axis the lines run on
@@ -2568,7 +2514,7 @@ void main() {
         }
         // ALTERNATIVE TT_T for SPOT_I_ANCHOR = 0.144 (same TT_LNI knots), calibrated to <= 0.26 pct flat-field residual at 18 greys:
         //   float[18](0.84525, 0.87342, 0.90906, 0.94096, 0.93864, 0.95966, 1.00901, 1.04639, 1.05909, 1.04404, 1.03549, 1.02516, 1.01292, 1.00725, 1.00362, 1.00232, 1.00504, 0.98975)
-        scanline_lin_gain *= (1.0 > 0.5) ? 1.0 : tt;   // pkg95 LAW1: TT repair trim off
+        scanline_lin_gain *= (1.0);   // pkg95 LAW1: TT repair trim off
     }
 
     float sl_uv_nearest  = nearest_sl  * (tate_active ? params.SignalPassSize.z : params.SignalPassSize.w);
@@ -2641,17 +2587,17 @@ void main() {
     // and the spot is that of the beam while it draws pixel k, not that of the beam where the sample is read. The old form used sigma = HORIZ_SHARP (1 + 0.20 sum_RGB light) of the OUTPUT column (a) summed the three
     // guns (white = 3 x one gun: a saturated primary at full drive grew 0.20 instead of the 0.60 of white), (b) was a gather with the column's own sigma, so at a bright/dark edge the bright side was
     // widened and the dark side was not (the edge profile was a mix of two sigmas, not the spot of the bright pixel), (c) used an unsourced coefficient (0.20, v312.120 'conservative estimate').
-    // Law (T2, DTIC ADA415147 NIDL report on the Siemens SMM 21105L monochrome CRT, spot FWHM H 12.7 -> 16.0 mil for 136 -> 250 fL: exponent 0.38; the same report gives 0.43 over 37.9 -> 250 fL; see REPORT_HSPOT):
+    // Law (WITHDRAWN in pkg104, history only: an exponent 0.38 taken from a monochrome medical report; the live law is the H-LAW below):
     //   sigma_h(I) = sigma_f * (max(I, I_a) / I_a)^0.38,  I_a = SPOT_I_ANCHOR 0.27 (the vertical law's anchor), sigma_f = HORIZ_SHARP (source px, fixed-mm spot: x N/320) in quadrature with the 16 MHz
     // amplifier (s126_amp_px), minus the bilinear grid variance (pkg96 p96_delta^2/6), exactly as before. The weights are NOT renormalised: each source pixel deposits a unit-integral profile
     // (energy exact per pixel; a flat field of any one level sums to exactly 1 because every sigma is equal there).
-    if (1.0 > 0.5 && !tate_active) {
-        // H-LAW (pkg104): the growth law above is withdrawn: its exponent 0.38 comes from the monochrome Siemens SMM 21105L (FINDINGS_s143_sources_correction_spot_law_and_real_data: monochrome / medical sources are not used; two user-adjusted points, focus not held).
+    if (!tate_active) {
+        // H-LAW (pkg104): the growth law above is withdrawn (monochrome medical source, not used).
         // The beam is one round spot (NIDL ADA415161 F520: horizontal beam FWHM 5.9-9.5 mil from the 1-pixel spot FWHM 11.84 mil with the pixel box removed, vertical 9.03 mil: H/V 0.65-1.05, T2): the horizontal growth with current is the colour-tube law of
         // the vertical spot (vcrt_spot_law: VALLEY-1 below the anchor, SPOT-1/2 above; P815 colour tube T2 + Morrell 3/8 theory T3), b = 0.08, clamp [0.40, 1.80] as in the vertical pass.  Anchor 0.27 unchanged.
-        const float H_EXP = 0.08;      // = SPOT_EXP of the LAW1 vertical spot
+        const float H_EXP = 0.08;      // T2 colour-tube flat-region slope (NIDL ADA415161 P815 0.075-0.08).  NOTE: the vertical SPOT_EXP is 0.16 on Sony/Astro/Aero (glass-calibrated) and 0.08 on Blast: they are NOT equal on three tubes (open audit item)
         const float H_IA  = 0.27;      // = SPOT_I_ANCHOR (vertical law)
-        float h_sf = params.HORIZ_SHARP * (params.SignalPassSize.x * 0.003125);
+        float h_sf = params.HORIZ_SHARP * (params.SignalPassSize.x * vcrt_wsp() * 0.003125);
         float h_d2 = params.SignalPassSize.x * params.OutputSize.z; h_d2 = h_d2 * h_d2 * (1.0 / 6.0);
         vec3 h_ph = vec3(h_phase) + cv_h_src;
         vec3 hL_n = vec3(0.0);   // LineA writes only the nearest (own) line
@@ -2773,7 +2719,7 @@ void main() {
     // 0.060 gives +1.4% at v-edge, +2.8% at corner -- physically defensible
     // (real blooming/edge brightening is subtle) without dominating the bow.
     float edge_expansion = 1.0 + (radial_dist_sq * mix(0.060000, 0.015000, continuous_sync_profile));
-    output_linear *= edge_expansion;
+    // p36: edge_expansion removed (no mechanism; dead in the line passes, bench-identical).
 
     float deflection_mass = length(beam_current);
 
@@ -3132,39 +3078,12 @@ void main() {
     // reduction, ~43% at the extreme corner) versus cos^4's implausible
     // ~57%/~89%.
     // pkg95 LAW1 (2026-11-18): centre-to-corner brightness decline is SOURCED at 20-30 % (US 6160592: smaller phosphor and thicker glass at the corner). Full cos(55 deg) = 0.574 would be a 43 % decline, above that range. sqrt(cos) gives 0.757 at the 55 deg corner = 24.3 %, inside the range (mid-range 25 % needs exponent 0.518). The exponent 0.5 is the shape pkg94's downstream path (SC_A 0.50) was already delivering by construction, now stated here because LAW1 has no downstream exponent.
-    float lambert_falloff = (1.0 > 0.5) ? sqrt(max(cos(deflection_theta), 0.0)) : cos(deflection_theta);
-    // FIX (v312.128): real BLK (blanking pulse) stage, properly
-    // implemented at last, using its own real, distinct timing -- not
-    // the general driver-bandwidth floor fixed separately above.
-    // Real, documented source (M51387P datasheet, Note 23 and its own
-    // Tdr spec, "Blanking pulse delay time II"): 50-100ns, typ ~75ns --
-    // the real, measured time for the chip's own output to rise back to
-    // full video level after the blanking pulse ends, at the start of
-    // each active scanline (following horizontal retrace). This is a
-    // genuinely different, additional, LOCALIZED real effect from the
-    // dynamic_horiz_floor fix above (a uniform, everywhere-applicable
-    // driver bandwidth limit) -- BLK's own turn-on transition only
-    // happens once per line, at its own start, not uniformly across it.
-    // Converted using the same real physics chain as that fix (same real
-    // 52.76us active-video time, same real SignalPassSize.x game
-    // resolution, same real, live chassis_freq multi-sync scaling):
-    // 0.455/0.695/0.913 native pixels at 15/24/31.5kHz. Modeled as a
-    // real, standard exponential turn-on response (matching a real,
-    // bandwidth-limited RC-style rise), attenuating output brightness
-    // only within this narrow window from the real left edge of each
-    // active scanline -- not a spatial vignette, a real beam-timing
-    // effect specific to the start of the horizontal trace.
-    const float REAL_TDR_NS = 75.0;
-    // FIX: split from a single, combined expression -- confirmed via
-    // direct harness probing that the combined form
-    // (REAL_TDR_NS * params.SignalPassSize.x / real_active_video_ns)
-    // produced a genuine, confirmed zero on this GPU backend, while this
-    // mathematically identical, split form works correctly. A real
-    // compiler quirk, not a logic error -- verified step by step.
-    float real_tdr_numerator = REAL_TDR_NS * params.SignalPassSize.x;
-    float real_tdr_native_px = real_tdr_numerator / real_active_video_ns;
-    float dist_from_line_start_native_px = uv.x * params.SignalPassSize.x;
-    float blk_turnon_atten = 1.0 - exp(-dist_from_line_start_native_px / max(real_tdr_native_px, 0.0001));
+    float lambert_falloff = (sqrt(max(cos(deflection_theta), 0.0)));
+    // p29: NO TURN-ON ATTENUATION HERE.  The M51387P "Blanking pulse delay time II (Tdr)", 50-100 ns, is a DELAY: dead time before video resumes after the blanking pulse (the chip's own rise is Tr 5 ns / Tf 7 ns typ).
+    // A delay shifts the whole raster start in time, which the H-position control absorbs; it is not a rise time and not an exponential.  (The previous exp(-x/Tdr) here misread the datasheet definition, ran on the
+    // straight display axis, and in the beam core darkened the first scan line in TATE.)  The soft line end that a real blanked line shows is the blanking step seen through the horizontal spot: the line table
+    // holds its inside half and the beam core continues it past the end (p28).
+    float blk_turnon_atten = 1.0;
 
     // ===== v42: PHOSPHOR SATURATION AS A PER-LINE, PHASE-INDEPENDENT EFFICIENCY (replaces ChromaPass's stage2_knee) =============================
     // The calibrated stage2 knee (tanh, knee 0.75, G/B only, v312.26) used to act on the SAMPLED pixel value. With the larger line peaks of v36+ it clipped each line by

@@ -157,6 +157,7 @@ layout(std140, set = 0, binding = 0) uniform UBO
 	float VCRT_MSCALE;
 	float VCRT_CHROMA;
 	float VCRT_GAMMA_CAL;
+	float VCRT_SUBPX_CAL;
 	float FPS_READOUT;
 	float FIELD_HZ;
 	float MAINS_SEL;
@@ -174,7 +175,8 @@ layout(std140, set = 0, binding = 0) uniform UBO
 #pragma parameter CURV_C            "          Curvature CORNER relief (0 = sphere)"      0.2000  0.00 0.60 0.01
 #pragma parameter VCRT_MASK_PEAK "          V40 Mask Peak Light" 2.0 1.0 8.0 0.05
 #pragma parameter VCRT_DOT_R "          V40 Phosphor Dot Radius mm" 0.175 0.08 0.30 0.01
-#pragma parameter VCRT_SUBPX "    V40 Panel Layout 0Off 1RGB 2BGR 3RWBG 4RGWB 5WBGR 6BWRG" 3.0 0.0 6.0 1.0
+#pragma parameter VCRT_SUBPX "    V40 Panel Layout 0Off 1RGB 2BGR 3RWBG 4RGWB 5WBGR 6BWRG" 1.0 0.0 6.0 1.0
+#pragma parameter VCRT_SUBPX_CAL "          V42 Layout card 0Off 1Boxes 2Dots" 0.0 0.0 2.0 1.0
 #pragma parameter VCRT_MTYPE "          V40 Mask 0Delta 1Slot 2Grille" 1.0 0.0 2.0 1.0
 #pragma parameter VCRT_PH "          V40 Triad Pitch H mm" 0.72 0.30 1.20 0.01
 #pragma parameter VCRT_PV "          V40 Slot Pitch V mm" 0.56 0.30 1.20 0.01
@@ -191,12 +193,12 @@ layout(std140, set = 0, binding = 0) uniform UBO
 #pragma parameter VCRT_CHROMA "          V40 Mask Colour 0RGB 1Neutral 2WOLED" 2.0 0.0 2.0 1.0
 #pragma parameter VCRT_GAMMA_CAL "          V42 Panel gamma calibration pattern 0Off 1On" 0.0 0.0 1.0 1.0
 #pragma parameter VCRT_PANELH "          V40 Panel Native Height px" 2160.0 540.0 4320.0 1.0
-#pragma parameter VCRT_VEILP "          V40 Glass Veil Percent" 0.66 0.0 5.0 0.05
+#pragma parameter VCRT_VEILP "          V40 Glass Veil Percent" 0.98 0.0 5.0 0.05
 #pragma parameter VCRT_WHITE "          Display Headroom: CRT White vs SDR Ceiling" 1.0 0.20 1.00 0.005
 #pragma parameter PANEL_GAMMA "          Panel gamma (encode exponent)" 2.2 1.0 5.0 0.05
-#pragma parameter FPS_READOUT "Show field-rate readout (F fps, B beat Hz, T wall)" 0.0 0.0 1.0 1.0
-#pragma parameter FIELD_HZ "Field rate Hz (0 = core fps if known, else 59.94)" 0.0 0.0 75.0 0.01
-#pragma parameter MAINS_SEL "Mains hum: 0 Auto (follows field rate), 1 50 Hz, 2 60 Hz" 1.0 0.0 2.0 1.0
+#pragma parameter FPS_READOUT "Readout (R refresh, H hum, A actual, P clock, S size, V px)" 0.0 0.0 1.0 1.0
+#pragma parameter FIELD_HZ "Refresh rate Hz (0 = core's own if known, else 59.94)" 0.0 0.0 75.0 0.01
+#pragma parameter MAINS_SEL "Mains hum: 0 Auto (follows refresh rate), 1 50 Hz, 2 60 Hz" 0.0 0.0 2.0 1.0
 #define TATE         params.TATE
 #define CORNER_R     params.CORNER_R
 #define CURV_H        params.CURV_H
@@ -213,9 +215,9 @@ vec4 s249_face() { vec2 want = vec2(floor(FACE_H * ((TATE > 0.5) ? 0.75 : (4.0 /
 vec4 g_face;   // pkg251: face geometry evaluated ONCE per invocation at the top of each stage main
 #define OUTPUT_SIZE g_face
 
-#define F_LONG ((0.0049))   // pkg148 (see vcrt_veil_field_law1.slang): long-range scatter share; must equal F_LONG there.
+#define F_LONG ((0.0003))   // p35 (see vcrt_veil_field_law1.slang): funnel / inner-shield return, calculated 0.015 - 0.03 % (T3); must equal F_LONG there.
 #define F_REB ((0.0157))   // T3 (vcrt_veil_field_law1.slang): electron-rebound share of the delivered light; must equal F_REB there. Declared before both stages.
-#define F_GRILLE_HIT ((0.25 / 0.82))   // pkg176: grille intercepts ~25 % of the beam vs 82 % for the MS9-29 shadow mask the F_REB Monte Carlo used (T4, see vcrt_veil_field_law1.slang); must equal F_GRILLE_HIT there. Applied when VCRT_MTYPE = 2.
+#define F_GRILLE_HIT ((1.0))   // p34: 1.0 = the grille rebound share equals the slot-mask share (T3 Monte Carlo, F_REB). The pkg176 factor 0.25 / 0.82 (grille intercepts ~25 % of the beam vs 82 %) was a T4 first-order guess that put the Sony halation (1.5 - 1.7 %, NIDL-style test) below every measured Trinitron (T2 NIDL: F500R 1.92, F520 3.88, FW900 5.19 %); it also overrode the earlier decision Sony halation = Aero. Must equal F_GRILLE_HIT in vcrt_veil_field_law1.slang / vcrt_output.slang.
 #pragma stage vertex
 layout(location = 0) in vec4 Position;
 layout(location = 1) in vec2 TexCoord;
@@ -589,6 +591,7 @@ layout(location = 15) flat in vec4 mkK;
 layout(location = 0) out vec4 FragColor;
 layout(set = 0, binding = 7) uniform sampler2D Source;      // V40 rev 6: the 1/32-viewport veil texture (vcrt_veil_down.slang, previous pass), mip-mapped for the 40 / 80 mm veil boxes
 // (PERF 2026-11-19: the ToneLUT sampler declaration (binding 9) is removed together with the read-back, see below)
+layout(set = 0, binding = 11) uniform sampler2D SignalMetaPass;   // p43: texel (1,0) .g = the board clock in use, for the readout
 layout(set = 0, binding = 10) uniform sampler2D CalText;     // pkg225: the setup chart's text (static 1920 x 1440 image), read only when VCRT_GAMMA_CAL is on
 layout(set = 0, binding = 9) uniform sampler2D VeilPass;      // STANDINS item 3: the veil downsample pass (alias); only its texel (0,0) alpha is read (mean mask temperature)
 layout(set = 0, binding = 8) uniform sampler2D ChromaPass;  // V40 rev 6: the beam picture (Chroma output, alias), read at lod 0 with an exact bilinear (independent of the alias's filter setting)
@@ -692,26 +695,38 @@ float corner(vec2 pos) {
 
 
 // ---- pkg193b: FIELD-RATE READOUT (diagnostic, FPS_READOUT = 1; default OFF = output unchanged) ------------------------------------------------------------------------------------------
-//   Row F: the field rate the beam passes use for the mains-hum phase (same selection as s193_init in the beam core / chroma pass) + where it came from:
+//   Row R (p49, was F): the REFRESH RATE the beam passes use for the mains-hum phase (same selection as s193_init in the beam core / chroma pass) + where it came from:
 //          C = the core's own fps from the frontend (OriginalFPS)      M = manual FIELD_HZ       D = default 59.94 (frontend gave nothing sensible)
 //          N = this frontend does not provide OriginalFPS (_HAS_FRAMETIME_UNIFORMS not defined): 59.94 is assumed unless FIELD_HZ is set
-//   Row B: the visible mains beat in Hz = fps x distance of (f_mains / fps) to the nearest whole number = the up-down wobble frequency of the scan lines (0.00 = locked, still).
-//   Row T: wall-clock rate of THIS shader run = 1e6 / FrameTimeDelta (the time between the last two frames as measured by the frontend); '-----' if the frontend does not provide it.
+//   Row H (p48, was B): the visible HUM BEAT in Hz: the stray mains field's rolling rate against the picture = fps x distance of (f_mains / fps) to the nearest whole number = the up-down wobble frequency of the scan lines (0.00 = hum locked to the picture, still).
+//   Row P (p49, was C): the PIXEL CLOCK in MHz that is in use: Auto = the table value for this game, Manual = the digits, '--.--' = none (Off, no table match).
+//   Row A (p49, was T): ACTUAL rate = wall-clock rate of THIS shader run = 1e6 / FrameTimeDelta (the time between the last two frames as measured by the frontend); '-----' if the frontend does not provide it.
 //          It flickers by a few hundredths frame to frame (frame pacing); it shows what the display / sync actually delivers, which is what the beat really follows in the room.
-const uint G193[20] = uint[20](
+const uint G193[26] = uint[26](
     31599u, 11415u, 29671u, 29647u, 23497u, 31183u, 31215u, 29257u, 31727u, 31695u,   // 0..9
     2u, 448u, 0u,                                                                       // 10 '.'  11 '-'  12 blank
-    31015u, 24557u, 27502u, 27566u, 29842u, 31597u, 31140u);                             // 13 C  14 M  15 D  16 B  17 T  18 N  19 F
+    31015u, 24557u, 27502u, 27566u, 29842u, 31597u, 31140u, 23533u, 27565u, 11245u, 27556u, 31183u, 23402u);              // 13 C  14 M  15 D  16 B  17 T  18 N  19 F  20 H  21 R  22 A  23 P  24 S  25 V
 float s193_digit_glyph(int g, ivec2 c) {      // c = cell inside the 3 x 5 glyph (x 0..2 left to right, y 0..4 top to bottom)
     uint bits = G193[g];
     int  sh   = 14 - (c.y * 3 + c.x);
     return float((bits >> uint(sh)) & 1u);
 }
-int s193_char(int row, int col, int fps_i, int beat_i, int wall_i, int src) {
+int s193_char(int row, int col, int fps_i, int beat_i, int wall_i, int clk_i, int hs_i, int vis_i, int src) {
     // fixed layout, 9 columns: label, blank, d d . d d, blank, source letter (row F only)
-    if (col == 0) return row == 0 ? 19 : (row == 1 ? 16 : 17);       // F B T
+    if (row == 5) {                                                     // p69 row V: the source pixels across the face, ddd.d
+        if (col == 0) return 25;
+        if (col == 1 || col >= 7) return 12;
+        if (vis_i < 0) return (col == 5) ? 10 : 11;
+        if (col == 2) return (vis_i / 1000) % 10;
+        if (col == 3) return (vis_i / 100) % 10;
+        if (col == 4) return (vis_i / 10) % 10;
+        if (col == 5) return 10;
+        return vis_i % 10;
+    }
+    if (col == 0) return row == 0 ? 21 : (row == 1 ? 20 : (row == 2 ? 22 : (row == 3 ? 23 : 24)));       // R H A P S
+    if (row == 4 && col == 1) return hs_i < 0 ? 11 : 12;                // p56 row S: the sign of the H-size coil position
     if (col == 1 || col == 7) return 12;
-    int n = row == 0 ? fps_i : (row == 1 ? beat_i : wall_i);
+    int n = row == 0 ? fps_i : (row == 1 ? beat_i : (row == 2 ? wall_i : (row == 3 ? clk_i : abs(hs_i))));
     if (col == 8) return row == 0 ? src : 12;
     if (n < 0) return (col == 4) ? 10 : 11;                           // no data: -- . --
     if (col == 2) return (n / 1000) % 10;
@@ -725,7 +740,7 @@ int s193_char(int row, int col, int fps_i, int beat_i, int wall_i, int src) {
 vec3 s193_readout(vec3 col, vec2 pix, float outh) {
     float cell = max(1.0, floor(outh / 270.0));                        // 8 px at 2160p: glyph 24 x 40 px
     vec2  p    = pix / cell - vec2(2.0, 2.0);                          // cells, origin = top-left of the box, 2 cells of margin
-    const int NC = 9, NR = 3;
+    const int NC = 9, NR = 6;
     vec2  bs   = vec2(float(NC) * 4.0 + 1.0, float(NR) * 6.0 + 1.0);
     if (p.x < 0.0 || p.y < 0.0 || p.x >= bs.x || p.y >= bs.y) return col;
     // the numbers (same selection as s193_init)
@@ -750,11 +765,18 @@ vec3 s193_readout(vec3 col, vec2 pix, float outh) {
     int fps_i  = int(clamp(used, 0.0, 99.99) * 100.0 + 0.5);
     int beat_i = int(clamp(beat, 0.0, 99.99) * 100.0 + 0.5);
     int wall_i = wall > 0.0 ? int(clamp(wall, 0.0, 99.99) * 100.0 + 0.5) : -1;
+    float clk  = texelFetch(SignalMetaPass, ivec2(1, 0), 0).g;   // p43: the board clock in use (Auto: the table value; Manual: the digits; 0 = none)
+    int clk_i  = clk > 0.001 ? int(clamp(clk, 0.0, 99.99) * 100.0 + 0.5) : -1;
+    float hsc  = texelFetch(SignalMetaPass, ivec2(3, 0), 0).r;   // p56: the H-SIZE coil position in % (row S)
+    int hs_i   = int(floor(clamp(abs(hsc), 0.0, 99.99) * 100.0 + 0.5)) * (hsc < -0.004 ? -1 : 1);
+    if (hs_i == 0) hs_i = 0;
+    float vis  = texelFetch(SignalMetaPass, ivec2(4, 0), 0).r;   // p69: source pixels across the face (row V)
+    int vis_i  = (vis > 0.5 && vis < 999.95) ? int(vis * 10.0 + 0.5) : -1;
     ivec2 q  = ivec2(floor(p));
     int row  = q.y / 6, cy = q.y - row * 6;
     int colm = (q.x) / 4, cx = q.x - colm * 4;
     float ink = 0.0;
-    if (row < NR && colm < NC && cx < 3 && cy < 5) ink = s193_digit_glyph(s193_char(row, colm, fps_i, beat_i, wall_i, src), ivec2(cx, cy));
+    if (row < NR && colm < NC && cx < 3 && cy < 5) ink = s193_digit_glyph(s193_char(row, colm, fps_i, beat_i, wall_i, clk_i, hs_i, vis_i, src), ivec2(cx, cy));
     return vec3(ink);                                                  // white ink on an opaque black box
 }
 
@@ -931,6 +953,104 @@ vec3 cal_chart(vec2 pix, vec2 osz)
 	return max(c, vec3(textureLod(CalText, lp / bs, 0.0).r * 0.85));
 }
 
+
+// ---- V42 PANEL LAYOUT BOX CARD (VCRT_SUBPX_CAL = 1) ----------------------------------------------------------------------------------------------------------------------------------------------------
+// Pick-the-clean-box test, like the gamma chart: six boxes (digit = VCRT_SUBPX value), each filled with the SAME comb (3 px bars every 8 px; left half yellow, right half magenta) drawn sub-pixel-accurately for that layout.
+// Bars use two primaries only, so an RGBW panel's white sub-pixel (min(R,G,B)) stays dark and cannot hide the fringes (white bars did: it moved all the light into W).
+// The box drawn for the layout your panel really has shows clean single-colour bars in both halves; every other box shows red/green/blue edges on the bars (green+red fringes on yellow, red+blue on magenta). Columns pair the near-twins (1/4 and 2/5 differ by only 0.17 px:
+// if two boxes in one column look equally clean, either is right). The card ignores VCRT_SUBPX, the mask, the veil and the dither.
+const vec3 SPX_O[7] = vec3[7](vec3(0.0), vec3(-0.333333, 0.0, 0.333333), vec3(0.333333, 0.0, -0.333333), vec3(-0.375, 0.375, 0.125), vec3(-0.375, -0.125, 0.375), vec3(0.375, 0.125, -0.125), vec3(0.125, 0.375, -0.375));
+bool spx_seg(vec2 q, int d);
+vec3 subpx_boxes(vec2 pix, vec2 osz)
+{
+	float bw = floor(osz.x * 0.27), bh = floor(osz.y * 0.36), gx = floor(osz.x * 0.04), gy = floor(osz.y * 0.10);
+	float x0 = floor((osz.x - 3.0 * bw - 2.0 * gx) * 0.5), y0 = floor(osz.y * 0.12);
+	float cx = floor((pix.x - x0) / (bw + gx)), cy = floor((pix.y - y0) / (bh + gy));
+	float ux = pix.x - x0 - cx * (bw + gx), uy = pix.y - y0 - cy * (bh + gy);
+	if (cx < 0.0 || cx > 2.5 || cy < 0.0 || cy > 1.5) return vec3(0.0);
+	int  L = (cy < 0.5) ? int(cx) + 1 : int(cx) + 4;
+	if (cx > 0.5 && cx < 1.5) L = (cy < 0.5) ? 2 : 5;
+	if (cx < 0.5)  L = (cy < 0.5) ? 1 : 4;
+	if (cx > 1.5)  L = (cy < 0.5) ? 3 : 6;
+	if (uy < 0.0 || ux < 0.0 || ux >= bw) return vec3(0.0);
+	if (uy >= bh) {   // digit under the box
+		float dh = floor(gy * 0.60), dw = floor(dh * 0.6);
+		vec2 dq = vec2(ux - floor(bw * 0.5 - dw * 0.5), uy - bh - floor(gy * 0.20)) / vec2(dw, dh);
+		if (dq.x >= 0.0 && dq.x < 1.0 && dq.y >= 0.0 && dq.y < 1.0) return spx_seg(dq, L) ? vec3(0.9) : vec3(0.0);
+		return vec3(0.0);
+	}
+	if (ux < 2.0 || ux >= bw - 2.0 || uy < 2.0 || uy >= bh - 2.0) return vec3(0.25);
+	vec3 c;
+	vec3 mj = (ux < bw * 0.5) ? vec3(1.0, 1.0, 0.0) : vec3(1.0, 0.0, 1.0);   // left half yellow bars (R+G), right half magenta bars (R+B)
+	float xl = ux - ((ux < bw * 0.5) ? 0.0 : floor(bw * 0.5));
+	for (int k = 0; k < 3; k++) {
+		float p = xl + 0.5 + SPX_O[L][k];
+		float q = mod(p + 4.0, 8.0) - 4.0;   // bars 3 px wide every 8 px
+		float v = clamp(q * 1.25 + 0.5, 0.0, 1.0) * clamp((3.0 - q) * 1.25 + 0.5, 0.0, 1.0);
+		c[k] = pow(v * mj[k], 1.0 / 2.2);
+	}
+	return c;
+}
+// ---- V42 PANEL LAYOUT TEST CARD (VCRT_SUBPX_CAL = 1) ---------------------------------------------------------------------------------------------------------------------------------------------------
+// Reads the panel's sub-pixel order DIRECTLY (no fringe judging). Right: isolated one-pixel columns of pure yellow (R+G), cyan (G+B) and magenta (R+B): exactly two colour channels lit, so a RGBW panel's white sub-pixel stays dark and
+// every lit dot is one colour sub-pixel of that pixel; its neighbours are black, so the pixel's own sub-pixel slots are visible. Look at a column with a magnifier or a phone macro (about 10x; a clip-on lens is plenty) and see which of the
+// pixel's slots are lit and in what colour. Left: for layouts 1..6 (digit = VCRT_SUBPX value) the same line drawn as small cells, one per sub-pixel slot, lit slots in their colour, unlit slots dark: the row whose cells match what the magnifier shows
+// is the layout. All six yellow patterns differ from each other (R G . / . G R / R . . G / R G . . / . . G R / . . R G), so one column is enough; cyan and magenta confirm. The card ignores VCRT_SUBPX, the mask, the veil and the dither (exact codes).
+const ivec4 SPX_SL[7] = ivec4[7](ivec4(-1), ivec4(0, 1, 2, -1), ivec4(2, 1, 0, -1), ivec4(0, 3, 2, 1), ivec4(0, 1, 3, 2), ivec4(3, 2, 1, 0), ivec4(2, 3, 0, 1));   // slot order left to right: 0 R, 1 G, 2 B, 3 W, -1 no slot
+bool spx_seg(vec2 q, int d)   // seven-segment digit 0..9 in the unit square q (y down): bits a b c d e f g
+{
+	int m = (d == 0) ? 0x3F : (d == 1) ? 0x06 : (d == 2) ? 0x5B : (d == 3) ? 0x4F : (d == 4) ? 0x66 : (d == 5) ? 0x6D : 0x7D;
+	float t = 0.16;
+	bool on = false;
+	if ((m & 1)  != 0 && q.y < t && q.x > t * 0.5 && q.x < 1.0 - t * 0.5) on = true;
+	if ((m & 2)  != 0 && q.x > 1.0 - t && q.y < 0.5 + t * 0.5) on = true;
+	if ((m & 4)  != 0 && q.x > 1.0 - t && q.y > 0.5 - t * 0.5) on = true;
+	if ((m & 8)  != 0 && q.y > 1.0 - t && q.x > t * 0.5 && q.x < 1.0 - t * 0.5) on = true;
+	if ((m & 16) != 0 && q.x < t && q.y > 0.5 - t * 0.5) on = true;
+	if ((m & 32) != 0 && q.x < t && q.y < 0.5 + t * 0.5) on = true;
+	if ((m & 64) != 0 && abs(q.y - 0.5) < t * 0.5 && q.x > t * 0.5 && q.x < 1.0 - t * 0.5) on = true;
+	return on;
+}
+vec3 subpx_card(vec2 pix, vec2 osz)
+{
+	float top = floor(osz.y * 0.10), rh = floor(osz.y * 0.86 / 6.0);
+	vec3  mk[3] = vec3[3](vec3(1.0, 1.0, 0.0), vec3(0.0, 1.0, 1.0), vec3(1.0, 0.0, 1.0));
+	float lx = floor(osz.x * 0.66), lg = floor(osz.x * 0.11);
+	if (pix.x >= lx) {   // the real test columns: one pixel wide, pure colour, black neighbours
+		float gx = pix.x - lx, g = floor(gx / lg), u = gx - g * lg;
+		if (g < 0.0 || g > 2.5) return vec3(0.0);
+		if (pix.y > top && pix.y < floor(osz.y * 0.96) && u < 120.0 && mod(u, 30.0) < 0.5) return mk[int(g)];
+		if (pix.y > top * 0.30 && pix.y < top * 0.70 && u < lg - 8.0) return mk[int(g)] * 0.8;
+		return vec3(0.0);
+	}
+	float ix0 = floor(osz.x * 0.13), isp = floor(osz.x * 0.17);
+	float k = floor((pix.x - ix0) / isp), iu = pix.x - ix0 - k * isp;
+	if (pix.y < top) {   // legend swatch over each icon column
+		if (pix.y > top * 0.30 && pix.y < top * 0.70 && k >= 0.0 && k < 2.5 && iu < isp - 12.0) return mk[int(k)] * 0.8;
+		return vec3(0.0);
+	}
+	float ry = pix.y - top;
+	if (ry >= rh * 6.0) return vec3(0.0);
+	float rf = floor(ry / rh), yi = ry - rf * rh;
+	int   L  = int(rf) + 1;
+	if (yi < 1.0 || yi > rh - 2.0) return vec3(0.25);
+	float dh = rh * 0.5, dw = dh * 0.6;
+	vec2  dq = vec2(pix.x - floor(osz.x * 0.05), yi - rh * 0.25) / vec2(dw, dh);
+	if (dq.x >= 0.0 && dq.x < 1.0 && dq.y >= 0.0 && dq.y < 1.0) return spx_seg(dq, L) ? vec3(0.9) : vec3(0.0);
+	float cs = floor(rh * 0.30), gp = max(floor(cs * 0.15), 3.0);
+	if (k >= 0.0 && k < 2.5 && yi >= floor((rh - cs) * 0.5) && yi < floor((rh - cs) * 0.5) + cs) {
+		float sf = floor(iu / (cs + gp)), cu = iu - sf * (cs + gp);
+		if (sf >= 0.0 && sf < 3.5 && cu < cs) {
+			int ch = SPX_SL[L][int(sf)];
+			if (ch < 0) return vec3(0.0);
+			bool lit = (ch < 3) && (mk[int(k)][ch] > 0.5);
+			vec3 cc = (ch == 0) ? vec3(1.0, 0.0, 0.0) : (ch == 1) ? vec3(0.0, 1.0, 0.0) : vec3(0.0, 0.0, 1.0);
+			return lit ? cc : vec3(0.14);
+		}
+	}
+	return vec3(0.0);
+}
+
 void main()
 {
    g_face = s249_face();
@@ -973,8 +1093,7 @@ void main()
 		mmp = (floor(vTexCoord * OUTPUT_SIZE.xy) + 0.5) * ((TATE > 0.5) ? mkG.yx : mkG.xy);   // pkg157: TATE: output x runs along the tube's y axis, output y along its x axis
 		fxl = (TATE > 0.5) ? mkG.y : mkG.x; fyl = (TATE > 0.5) ? mkG.x : mkG.y;
 	} else {
-		if (1.0 > 0.5) w0 = (TATE > 0.5) ? MaskGlass(vTexCoord.yx, global.VCRT_MPG, global.VCRT_MPGY, global.VCRT_MRAD).yx : MaskGlass(vTexCoord, global.VCRT_MPG, global.VCRT_MPGY, global.VCRT_MRAD);   // Change 13 (experiment, VCRT_MGEO = 0 default: unchanged)
-		else                           w0 = mix(vTexCoord, Warp(vTexCoord), 1.0);
+		w0 = (TATE > 0.5) ? MaskGlass(vTexCoord.yx, global.VCRT_MPG, global.VCRT_MPGY, global.VCRT_MRAD).yx : MaskGlass(vTexCoord, global.VCRT_MPG, global.VCRT_MPGY, global.VCRT_MRAD);   // Change 13 (experiment, VCRT_MGEO = 0 default: unchanged)
 		Jx = dFdx(w0) * OUTPUT_SIZE.xy;   // glass px per output px along x / y: the map is smooth, so the screen-space derivative equals the central difference (4 Warp calls saved)
 		Jy = dFdy(w0) * OUTPUT_SIZE.xy;
 		mmp   = w0 * mkA.xy;                      // = w0 * OUTPUT_SIZE.xy * mm_lat
@@ -1118,7 +1237,7 @@ void main()
 	float kdep = flat_lat ? mkK.z : clamp(mkD.y / max(Mpk - 1.0, 1e-4), 0.0, 1.0);   // panel headroom, not a taste dial: peak = VCRT_MASK_PEAK at any resolution
 	// energy-preserving depth limited by headroom: a dot can carry at most the panel's 1.0, so the mask fades out as the pixel's light rises (peak M*Y <= 1) -- no clipping, mean M stays 1
 	vec3 kc = vec3(kdep);   // VCRT_HEAD 0 = full requested depth at every level, peaks clip at 1.0 (mean falls at high light, as a real tube's mask does when the dot cannot be driven harder)
-	if (1.0 > 0.5) {   // uniform branch. VCRT_HEAD 1 = fade the depth as the light rises (mean kept, no clipping)
+	{   // uniform branch. VCRT_HEAD 1 = fade the depth as the light rises (mean kept, no clipping)
 		vec3 Yp = mkD.z * D;
 		// pkg239 SCANLINE-LEVEL HEADROOM (landscape, scanlines resolved by >= 2.5 output rows): the dots of one scanline are fed by ONE beam, so the mask depth that keeps its brightest dot at the panel ceiling
 		// is set by the scanline's PEAK, not by each output row on its own. Per row the dim trench kept full depth while the bright centre was capped, so trench dots rose with VCRT_MASK_PEAK while the centre
@@ -1208,6 +1327,8 @@ void main()
 	}
 	// pkg225 PANEL SETUP CHART (VCRT_GAMMA_CAL 1; default 0 = output unchanged, bit-identical): exact-code display targets, no mask / veil / dither, see cal_chart().
 	if (global.VCRT_GAMMA_CAL > 0.5) outc = cal_chart(floor(vTexCoord * OUTPUT_SIZE.xy), OUTPUT_SIZE.xy);
+	if (global.VCRT_SUBPX_CAL > 1.5) outc = subpx_card(floor(vTexCoord * OUTPUT_SIZE.xy), OUTPUT_SIZE.xy);
+	else if (global.VCRT_SUBPX_CAL > 0.5) outc = subpx_boxes(floor(vTexCoord * OUTPUT_SIZE.xy), OUTPUT_SIZE.xy);   // V42 panel layout test card (off by default: output unchanged)
 	if (global.FPS_READOUT > 0.5) outc = s193_readout(outc, floor(vTexCoord * OUTPUT_SIZE.xy), OUTPUT_SIZE.y);   // pkg193b: diagnostic overlay, OFF by default
 	FragColor = vec4(outc, 1.0);
 }

@@ -633,7 +633,7 @@ void main() {
     const float wp_knee = 0.4789;   // v13: glass-approved knee (v11: 0.02)
     vec3 output_color = vec3(0.0);
     // pkg134 (performance, output identical): the legacy (non-LAW1) gun path below was evaluated for every pixel and then replaced wholesale by the LAW1 branch; 1.0 is a uniform, so the branch skips it (3 table loops of 14/7/15 steps, 5 pow, tanh per pixel).
-    if (1.0 > 0.5) {
+    {
         // VOLTAGE (agent VOLTAGE, 2026-11-18): ONE definition of the gun drive and light, used by the display path (CathodePass), the spot-current path (CathodeSrc) and, by texture read, every line pass.
         //  * white code = nominal drive 1.0 at CHASSIS_CONTRAST = CONTRAST_REF (0.86, T4 fitted: the contrast at which the Astro full white lands within 8 % of the MS9-29 42 ft-L window, T1 manual p8, measured 2026-11-18): no hidden over-drive. The old chain drove code 255 to
         //    contrast_rel x warm-up = 1.0233 x 1.02 = 1.044 (a drive 4.4 % above nominal white), i.e. 4.4 % into the white-peak limiter, which flattened codes 244..255 to a 5 % light range.
@@ -668,7 +668,7 @@ void main() {
     // This texel carries what THIS pass outputs at raw_in = 0 -- same limiter, same ^2.4, same per-channel drive -- so Chroma never re-derives it
     // (single source of truth, same pattern as the cutoff texel at (0,0)). alpha = 0.5 marks it as valid (all normal output has alpha 1.0).
     // At G2 = cutoffs = 0 (or any negative bias, which is below cutoff) this is exactly 0, and Chroma's use of it is then an exact no-op.
-    vec3 ped_v   = (1.0 > 0.5) ? gun_softpos(cutoff) : max(cutoff, vec3(0.0));   // pkg125: LAW1 smooth cutoff
+    vec3 ped_v   = (gun_softpos(cutoff));   // pkg125: LAW1 smooth cutoff
     vec3 ped_lim = mix(ped_v,
                        vec3(wp_knee) + (1.0 - wp_knee) * tanh((ped_v - vec3(wp_knee)) / (1.0 - wp_knee)),
                        step(vec3(wp_knee), ped_v));
@@ -678,7 +678,7 @@ void main() {
     // out 1.1^6.6 = 1.88x green: a periwinkle veil instead of a neutral lift (reported at the glass at G2 max and even 0.001). Equal bias on all three guns
     // now gives equal pedestal light; the per-gun cutoff pots (NANAO_R/G/B_CUTOFF) are what trim black balance, as on the real chassis.
     vec3 ped_light = pow(ped_lim, vec3(global.SIGNAL_GAMMA));
-    if (1.0 > 0.5) ped_light = law1_gun(ped_v / BASE_GAIN);   // pkg95 LAW1: same law, white = 1 scale
+    ped_light = law1_gun(ped_v / BASE_GAIN);   // pkg95 LAW1: same law, white = 1 scale
     bool is_ped_texel = (uv.x >= params.OutputSize.z) && (uv.x < 2.0 * params.OutputSize.z) && (uv.y < params.OutputSize.w);
     FragColor = is_ped_texel ? vec4(ped_light, 0.5) : vec4(final_color, 1.0);
 }

@@ -25,7 +25,7 @@ Full steps for RetroArch and Batocera, and the recommended settings, are in [doc
 
 The chain follows the path through a real set, from the signal to the viewer's eye:
 
-1. **Signal and scan timing**: line count, 15 / 24 / 31 kHz class, interlace, field rate from the core.
+1. **Signal and scan timing**: line count, 15 / 24 / 31 kHz class, interlace, refresh rate from the core, and the board's pixel clock, which sets where the raster is drawn (width = pixels / (clock x the monitor's video window)), with the width coil that sizes it.
 2. **Chassis colour board**: contrast, sub-contrast, per-colour gain and cut-off, brightness (M51387P-class preamp pots), chroma gain, factory white point, and the automatic beam limiter (the chassis circuit that pulls the video gain down as the tube draws more current).
 3. **Cathode and gun law**: drive in volts, cut-off and G2, then the single gun law (light = drive^2.5).
 4. **Electron beam**: spot size (focus), spot growth with beam current, horizontal bandwidth, line pitch, the anode (EHT) sag line by line, scan geometry (size, position, linearity, trapezoid, parallelogram, pincushion, tilt), the raster edge, and the convergence error (where the three beams land).
@@ -37,15 +37,15 @@ The chain follows the path through a real set, from the signal to the viewer's e
 
 ## How it was checked
 
-All numbers below were measured in a test harness that renders the chain frame by frame (3840x2160, single 15 % white window for the white level, mean of per-pixel light). They are bench numbers; the author judges the look at the glass.
+All numbers below were measured in a test harness that renders the chain frame by frame (3840x2160, single 15 % white window for the white level, mean of per-pixel light). They are bench numbers; the author judges the look at the glass. Release 1.3 re-measured only the two rows that moved (white level and scanline modulation, Astro, 1.2 against 1.3 on the same frames): the sourced spot-growth exponent above the anchor current (see the changelog) makes the valleys between lines deeper at high levels, so a small white window reads 3.6 % lower and valley / peak at code 192 falls 8.6 %. Flat fields (codes 128 and 192) are unchanged within 0.1 %, so the tone rows stand. The other presets were not re-measured.
 
 | Quantity | Result | Reference |
 |---|---|---|
-| White level, Astro | 139.3 nit | 143.9 nit (42 ft-L, MS9-29 manual) |
+| White level, Astro (15 % window) | about 134 nit | 143.9 nit (42 ft-L, MS9-29 manual) |
 | Tone, Astro, grey codes 96 to 192 | within about 4 % of V^2.5 on the 143.9 nit white | Poynton CRT band V^2.3 to V^2.6 |
 | Black end, codes 16 to 128 | between pure V^2.5 and BT.1886 Annex 1 | the two sourced curves bracket it |
 | Grey-scale error, 15 % windows | du'v' at most 0.0003 | MS9-29 manual limit 0.0057 |
-| Scanline modulation, Astro | valley / peak 0.45 at code 128, 0.63 at code 192 | the glass-approved reference of the author |
+| Scanline modulation, Astro | valley / peak about 0.45 at code 128, about 0.58 at code 192 | the glass-approved reference of the author (1.2: 0.45 and 0.63) |
 
 ## Known limits and open items
 
@@ -59,6 +59,8 @@ Stated plainly, so nobody has to discover them:
 * **Integer scale**: use Off. Overscale / Smart integer modes fight the fixed 4:3 face and are not supported.
 * **The mask is drawn on your sub-pixels.** `VCRT_SUBPX` must match the panel.
 * **Performance**: the chain is heavy. It was developed on a small-form-factor PC (ASRock DeskMini X300) at 4K with 240p content; faster GPUs are advised for high-resolution cores.
+* **Pixel clock (Auto).** A game the table does not know is drawn full width; a clock is never guessed. Some console frames cannot be told apart from the signal: a PC Engine screen the core pads to 320 pixels looks like a PlayStation 320-pixel mode and gets 6.71 MHz instead of 7.16 (about 6.7 % too wide; set the core's horizontal overscan to Off for the correct clock). Nintendo 64 widths follow the console's video timing and are model values, not compared with a real N64 on a CRT.
+* **Width coil travel.** The Nanao MS-2932 and Eizo MS-2931 manuals give the size-limit travel (3.85 % and 1.89 %); the MS9-29 and Sony manuals give none, so the preset reuses 3.85 %. The Sony's 224-line window is a calibration, with no measured KV-32XBR48 figure behind it.
 * **Bench, not glass**: the numbers above are measured in a harness. The look has been judged at the glass by the author on one display (LG WOLED), not on every panel.
 
 ## Files
