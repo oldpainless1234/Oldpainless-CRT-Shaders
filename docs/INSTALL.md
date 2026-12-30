@@ -3,7 +3,7 @@
 ## What you need
 
 * **RetroArch with Slang shader support** (Vulkan video driver recommended; developed and tested on RetroArch 1.22.2 / Vulkan on Batocera v44). Batocera, Windows, Linux and macOS builds all use the same files.
-* A **3840x2160 SDR display**. The tube face is a fixed 4:3 area (2688x2016) centred on a 3840x2160 frame, and the mask is drawn on the real sub-pixels of the panel. It also runs at lower resolutions, with a coarser mask (see Other displays).
+* A **3840x2160 SDR display**. The tube face is a 4:3 area (2688x2016) centred on a 3840x2160 frame, and the mask is drawn on the real sub-pixels of the panel. It also runs at lower resolutions: the face scales with the screen (1344x1008 at 1080p, 1792x1344 at 1440p, the same 70 % x 93 % of the screen) with a coarser mask (see Other displays).
 * A GPU that can run a 23-pass chain at 4K. See "Performance" below.
 
 ## What is in the zip
@@ -82,7 +82,7 @@ A CRT draws what the signal gives it; it does not re-centre a game. Each game pl
 
 ## Other displays
 
-* **1080p**: set `VCRT_PANELH` to 1080. The mask lattice is rounded to whole pixels at low resolution, so it is coarser; the picture is otherwise the same.
+* **1080p**: set `VCRT_PANELH` to 1080. The mask lattice is rounded to whole pixels at low resolution, so it is coarser; the picture is otherwise the same, and the glass takes the same share of the screen as at 2160p (Release 1.3.1).
 * **1440p**: set `VCRT_PANELH` to 1440.
 * **8K**: not tested; there is a spill margin at the face edge we have not verified.
 * **HDR**: not supported. The chain is calibrated for SDR.

@@ -983,8 +983,9 @@ void main() {
     int   gmt = int(params_mt() + 0.5);
     float g_ph = (gmt == 0) ? TRIAD_PITCH_MM : global.VCRT_PH;
     // pkg249: the lattice is laid on the tube face (this pass renders the face: OutputSize.y rows), not on the viewport the face sits in (same rounding as vcrt_output.slang s249_face)
-    vec2  s249_want  = vec2(floor(params.OutputSize.y * ((params.TATE > 0.5) ? 0.75 : (4.0 / 3.0)) + 0.5), params.OutputSize.y);   // pkg256: the face = this pass's own rows x the tube aspect (same rounding as s249_face in vcrt_output.slang)
-    float s249_k     = min(1.0, min(params.FinalViewportSize.x / s249_want.x, params.FinalViewportSize.y / s249_want.y));
+    float s249_ar    = (params.TATE > 0.5) ? 0.75 : (4.0 / 3.0);   // pkg259: same rule as s249_face() in vcrt_output.slang -- the 2160-row reference viewport is scaled into the final viewport as a whole
+    vec2  s249_want  = vec2(floor(params.OutputSize.y * s249_ar + 0.5), params.OutputSize.y);
+    float s249_k     = min(1.0, min(params.FinalViewportSize.x / (2160.0 * s249_ar), params.FinalViewportSize.y / 2160.0));
     vec2  s249_face  = (s249_k < 1.0) ? floor(s249_want * s249_k + 0.5) : s249_want;
     float mm_per_px  = global.VCRT_SCRH / (global.VCRT_MRES > 0.5 ? global.VCRT_MRES : min(s249_face.x, s249_face.y));
     if (global.VCRT_MPXMIN > 0.0) mm_per_px = min(mm_per_px, g_ph / global.VCRT_MPXMIN);

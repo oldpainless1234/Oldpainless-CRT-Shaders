@@ -1,5 +1,14 @@
 # Changelog
 
+## Release 1.3.1, 2026-12-30: the glass keeps its size on 1080p and 1440p screens
+
+**What to expect on upgrading.** On a 1080p or 1440p output the tube face is now smaller, exactly as large on the screen as it is at 2160p (70 % of the width, 93 % of the height, centred). Before, it filled the whole height of the screen at those resolutions. Nothing changes at 2160p: the picture is pixel-identical to Release 1.3.
+
+### Fixes
+
+* **Glass size at 1080p and 1440p.** The face was a fixed 2016 rows that was only shrunk until it touched the edge of the screen. At 2160p that leaves a margin (93 % of the height); at 1080p and 1440p it left none (100 %), so the glass looked too large. The face is now scaled with the output: 1344 x 1008 at 1080p, 1792 x 1344 at 1440p, 2688 x 2016 at 2160p. The TV does not change size with the output resolution, so the glass takes the same share of it at every resolution. Measured on the bench (all four presets, and the rotated tube): the same picture and the same light on the glass at 1080p and 2160p (mean light within 0.1 %).
+* **One face rule in every pass.** The mask-grain pass kept its own copy of the face-size rule. With `VCRT_MPXMIN` above 0 (no preset sets it) it laid the grain on a face 7 % different from the one drawn at 1080p. Both now use the same rule; with the shipped settings the picture is unchanged.
+
 ## Release 1.3, 2026-12-29: the signal drives the picture (pixel clock, width coil, readout)
 
 **What to expect on upgrading.** With the new pixel clock on Auto (the default), a picture is drawn as wide as its board's clock makes it, as on a real monitor. A 256-pixel arcade board on a 6.00 MHz clock now sits narrower on the face with bars at the sides, and a long picture is cropped at the glass. Set `VCRT_BOARD_CLK` to 0 (Off) for the Release 1.2 behaviour, where every picture fills the face. Also: `VCRT_SUBPX` now defaults to 1 (RGB); on an LG WOLED set it to 3. Settings you saved with a core, content or game preset keep the values they were saved with.

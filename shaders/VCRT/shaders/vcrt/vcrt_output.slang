@@ -211,7 +211,11 @@ layout(std140, set = 0, binding = 0) uniform UBO
 // the dark bezel (skipped, see main).  With RetroArch set to aspect "Full" and integer scale OFF the viewport is always the whole screen, so the face never moves or changes size with the game, the core's
 // aspect, or the frame height; a core frame of any aspect fills the glass, as a raster does.  A viewport smaller than the face shows the whole face minified.  Viewport == face: identity (bit-identical to pkg248).
 #define FACE_H (global.ChromaPassSize.y)   // pkg257: the face height is the size of the pass that draws the face: one number, set in the preset (pass 16 rows)
-vec4 s249_face() { vec2 want = vec2(floor(FACE_H * ((TATE > 0.5) ? 0.75 : (4.0 / 3.0)) + 0.5), FACE_H); float k = min(1.0, min(global.OutputSize.x / want.x, global.OutputSize.y / want.y)); vec2 sz = (k < 1.0) ? floor(want * k + 0.5) : want; return vec4(sz, 1.0 / sz); }
+// pkg259: THE FACE KEEPS ITS PROPORTION OF THE SCREEN AT EVERY OUTPUT RESOLUTION.  FACE_H rows is the face on the 2160-row reference panel (2016 / 2160 = 14/15 of the height, the glass-approved 4K picture).  A smaller viewport used to
+// shrink the face only until it touched the viewport edge, so at 1080p / 1440p the glass filled 100 % of the height against 93.3 % at 2160p.  Now the reference viewport (FACE_REF_H = 2160 rows, 4/3 of that wide, 3/4 when TATE) is scaled
+// into the viewport as a whole: face / viewport is the same at every resolution, 2160p (viewport >= reference) is unchanged.
+#define FACE_REF_H 2160.0
+vec4 s249_face() { float ar = (TATE > 0.5) ? 0.75 : (4.0 / 3.0); vec2 want = vec2(floor(FACE_H * ar + 0.5), FACE_H); float k = min(1.0, min(global.OutputSize.x / (FACE_REF_H * ar), global.OutputSize.y / FACE_REF_H)); vec2 sz = (k < 1.0) ? floor(want * k + 0.5) : want; return vec4(sz, 1.0 / sz); }
 vec4 g_face;   // pkg251: face geometry evaluated ONCE per invocation at the top of each stage main
 #define OUTPUT_SIZE g_face
 
