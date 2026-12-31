@@ -158,6 +158,7 @@
 #pragma parameter TATE              "          Tube turned 90 deg (TATE)" 0.0 0.0 1.0 1.0
 // V40 rev 5: the grain cell is the SAME cell as the mask lattice in deconvergence.slang (identical names, ranges and defaults, shared by RetroArch; UBO because the push block is full)
 #pragma parameter VCRT_MRES "          V40 Mask Output Height px 0Auto" 0.0 0.0 4320.0 1.0
+#pragma parameter VCRT_FACE_FILL "          Glass size on screen: 0 = 93 pct, 1 = fill" 0.0 0.0 1.0 1.0
 #pragma parameter VCRT_SCRH "          V40 Screen Height mm (405 = MS9-29 / MS-2931)" 405.0 200.0 700.0 0.1
 #pragma parameter VCRT_MPXMIN "          V40 Mask Min px Per Triad 0Phys" 0.0 0.0 8.0 0.1
 #pragma parameter VCRT_MPG "          V40 Mask Pitch Growth H-Edge" 0.125 0.0 0.5 0.01
@@ -192,7 +193,7 @@ layout(push_constant) uniform Push {
     float CONV_CORNER_MM;
     vec4 SignalPassSize;
 } params;
-layout(std140, set = 0, binding = 0) uniform UBO { mat4 MVP; float VCRT_MTYPE; float VCRT_PH; float VCRT_PV; float VCRT_MRES; float VCRT_SCRH; float VCRT_MPXMIN;float VCRT_MPG; float VCRT_MPGY; float VCRT_MRAD; float VCRT_MD; float GEO_HSIZE; float GEO_VSIZE; float GEO_HPOS; float GEO_VPOS; float GEO_HSLIM; float GEO_VLIN; float GEO_TRAP; float GEO_PARA; float GEO_SPC; float GEO_TILT; float MAINS_SEL; float VCRT_ABL; float CHASSIS_CONTRAST_V; float NANAO_SUBCON; float FIELD_HZ;
+layout(std140, set = 0, binding = 0) uniform UBO { mat4 MVP; float VCRT_MTYPE; float VCRT_PH; float VCRT_PV; float VCRT_MRES; float VCRT_FACE_FILL; float VCRT_SCRH; float VCRT_MPXMIN;float VCRT_MPG; float VCRT_MPGY; float VCRT_MRAD; float VCRT_MD; float GEO_HSIZE; float GEO_VSIZE; float GEO_HPOS; float GEO_VPOS; float GEO_HSLIM; float GEO_VLIN; float GEO_TRAP; float GEO_PARA; float GEO_SPC; float GEO_TILT; float MAINS_SEL; float VCRT_ABL; float CHASSIS_CONTRAST_V; float NANAO_SUBCON; float FIELD_HZ;
     float VCRT_BOARD_MHZ_I;
     float VCRT_BOARD_MHZ_T;
     float VCRT_BOARD_MHZ_H;
@@ -985,8 +986,9 @@ void main() {
     // pkg249: the lattice is laid on the tube face (this pass renders the face: OutputSize.y rows), not on the viewport the face sits in (same rounding as vcrt_output.slang s249_face)
     float s249_ar    = (params.TATE > 0.5) ? 0.75 : (4.0 / 3.0);   // pkg259: same rule as s249_face() in vcrt_output.slang -- the 2160-row reference viewport is scaled into the final viewport as a whole
     vec2  s249_want  = vec2(floor(params.OutputSize.y * s249_ar + 0.5), params.OutputSize.y);
-    float s249_k     = min(1.0, min(params.FinalViewportSize.x / (2160.0 * s249_ar), params.FinalViewportSize.y / 2160.0));
-    vec2  s249_face  = (s249_k < 1.0) ? floor(s249_want * s249_k + 0.5) : s249_want;
+    bool  s249_fill  = (global.VCRT_FACE_FILL > 0.5);
+    float s249_k     = s249_fill ? min(params.FinalViewportSize.x / (params.OutputSize.y * s249_ar), params.FinalViewportSize.y / params.OutputSize.y) : min(1.0, min(params.FinalViewportSize.x / (2160.0 * s249_ar), params.FinalViewportSize.y / 2160.0));
+    vec2  s249_face  = (s249_fill || s249_k < 1.0) ? floor(s249_want * s249_k + 0.5) : s249_want;
     float mm_per_px  = global.VCRT_SCRH / (global.VCRT_MRES > 0.5 ? global.VCRT_MRES : min(s249_face.x, s249_face.y));
     if (global.VCRT_MPXMIN > 0.0) mm_per_px = min(mm_per_px, g_ph / global.VCRT_MPXMIN);
     vec2  mm_w0;   // Change 13 (V40 maskgeo experiment; VCRT_MGEO = 0 default: unchanged)

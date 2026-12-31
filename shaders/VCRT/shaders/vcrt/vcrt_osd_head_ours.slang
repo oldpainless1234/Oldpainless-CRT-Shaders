@@ -113,6 +113,7 @@ layout(std140, set = 0, binding = 0) uniform UBO
 #pragma parameter VCRT_MASK_PEAK "          V40 Mask Peak Light" 2.0 1.0 8.0 0.05
 #pragma parameter VCRT_MPXMIN "          V40 Mask Min px Per Triad 0Phys" 0.0 0.0 8.0 0.1
 #pragma parameter VCRT_MRES "          V40 Mask Output Height px 0Auto" 0.0 0.0 4320.0 1.0
+#pragma parameter VCRT_FACE_FILL "          Glass size on screen: 0 = 93 pct, 1 = fill" 0.0 0.0 1.0 1.0
 #pragma parameter VCRT_MSCALE "          V40 Mask Whole px 0Phys 1Whole" 1.0 0.0 1.0 1.0
 
 #pragma stage vertex

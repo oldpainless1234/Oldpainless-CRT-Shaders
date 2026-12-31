@@ -140,6 +140,7 @@ layout(std140, set = 0, binding = 0) uniform UBO
 	float VCRT_BR;
 	float VCRT_STRIPE;
 	float VCRT_MRES;
+	float VCRT_FACE_FILL;
 	float VCRT_SCRH;
 
 	float VCRT_MPXMIN;
@@ -183,6 +184,7 @@ layout(std140, set = 0, binding = 0) uniform UBO
 #pragma parameter VCRT_BR "          V40 Slot Bridge Fraction" 0.15 0.0 0.5 0.01
 #pragma parameter VCRT_STRIPE "          V40 Stripe Fill of Colour Pitch" 0.60 0.2 1.0 0.01
 #pragma parameter VCRT_MRES "          V40 Mask Output Height px 0Auto" 0.0 0.0 4320.0 1.0
+#pragma parameter VCRT_FACE_FILL "          Glass size on screen: 0 = 93 pct, 1 = fill" 0.0 0.0 1.0 1.0
 #pragma parameter VCRT_SCRH "          V40 Screen Height mm (405 = MS9-29 / MS-2931)" 405.0 200.0 700.0 0.1
 #pragma parameter VCRT_MPXMIN "          V40 Mask Min px Per Triad 0Phys" 0.0 0.0 8.0 0.1
 #pragma parameter VCRT_MPG "          V40 Mask Pitch Growth H-Edge" 0.125 0.0 0.5 0.01
@@ -215,7 +217,8 @@ layout(std140, set = 0, binding = 0) uniform UBO
 // shrink the face only until it touched the viewport edge, so at 1080p / 1440p the glass filled 100 % of the height against 93.3 % at 2160p.  Now the reference viewport (FACE_REF_H = 2160 rows, 4/3 of that wide, 3/4 when TATE) is scaled
 // into the viewport as a whole: face / viewport is the same at every resolution, 2160p (viewport >= reference) is unchanged.
 #define FACE_REF_H 2160.0
-vec4 s249_face() { float ar = (TATE > 0.5) ? 0.75 : (4.0 / 3.0); vec2 want = vec2(floor(FACE_H * ar + 0.5), FACE_H); float k = min(1.0, min(global.OutputSize.x / (FACE_REF_H * ar), global.OutputSize.y / FACE_REF_H)); vec2 sz = (k < 1.0) ? floor(want * k + 0.5) : want; return vec4(sz, 1.0 / sz); }
+// VCRT_FACE_FILL (viewing option, 0 = the glass-approved 14/15 face, default): 1 = the 4:3 face is the largest that fits the viewport (viewer's panel / bezel choice, not tube physics)
+vec4 s249_face() { float ar = (TATE > 0.5) ? 0.75 : (4.0 / 3.0); vec2 want = vec2(floor(FACE_H * ar + 0.5), FACE_H); bool fill = (global.VCRT_FACE_FILL > 0.5); float k = fill ? min(global.OutputSize.x / (FACE_H * ar), global.OutputSize.y / FACE_H) : min(1.0, min(global.OutputSize.x / (FACE_REF_H * ar), global.OutputSize.y / FACE_REF_H)); vec2 sz = (fill || k < 1.0) ? floor(want * k + 0.5) : want; return vec4(sz, 1.0 / sz); }
 vec4 g_face;   // pkg251: face geometry evaluated ONCE per invocation at the top of each stage main
 #define OUTPUT_SIZE g_face
 
